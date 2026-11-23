@@ -2,8 +2,8 @@
 
 **Продукт:** Пеле Шаон Луах (Pele Shaon Luach)  
 **Платформа:** Android и Wear OS  
-**Статус документа:** рабочая версия; требуется финальная сверка с подписанным релизным AAB перед публикацией  
-**Дата вступления в силу:** будет указана перед публикацией
+**Статус документа:** действует для бета-версии 1.0.0-beta4 (versionCode 7; Wear OS — 100007)  
+**Дата вступления в силу:** 23 ноября 2026 г.
 
 ## 1. Разработчик и контакт
 
@@ -59,13 +59,13 @@
 
 ## 6. Резервное копирование Android
 
-В манифесте телефонного приложения указано `android:allowBackup="true"`. В проекте не найдено отдельного файла правил резервного копирования `backup_rules.xml` или `data_extraction_rules.xml`. Поэтому данные приложения могут быть включены в системное резервное копирование Android в зависимости от версии системы, настроек устройства и доступных системных сервисов.
+В манифестах приложения для телефона и для часов Wear OS указано `android:allowBackup="false"`: автоматическое резервное копирование Android для приложения отключено. Настройки, будильники и напоминания календаря не попадают в системную резервную копию и не загружаются в аккаунт Google.
 
-Резервное копирование выполняется средствами Android и зависит от версии системы, настроек устройства и доступных системных служб. Пользователь может управлять резервным копированием в настройках Android. В этой версии проекта резервное копирование оставлено включённым.
+Перенести напоминания на другое устройство можно только вручную — экспортом в файл .ics или .vcs, который пользователь сам выбирает и сохраняет.
 
 ## 7. Безопасность и удаление данных
 
-Настройки хранятся в приватном хранилище приложения на соответствующем устройстве. Удаление приложения или очистка его данных Android может удалить локальные настройки и будильники. Если пользователь использует резервное копирование Android, копии могут подчиняться настройкам системного сервиса.
+Настройки хранятся в приватном хранилище приложения на соответствующем устройстве. Удаление приложения или очистка его данных Android удаляет локальные настройки, будильники и напоминания; резервной копии у приложения нет.
 
 ## 8. Дети
 
@@ -81,8 +81,8 @@
 
 **Product:** Pele Shaon Luach  
 **Platforms:** Android and Wear OS  
-**Document status:** Working draft; final comparison with the signed release AAB is required before publication  
-**Effective date:** To be added before publication
+**Document status:** In effect for beta 1.0.0-beta4 (versionCode 7; Wear OS — 100007)  
+**Effective date:** November 23, 2026
 
 ## 1. Developer and contact
 
@@ -138,13 +138,13 @@ If accounts, analytics, crash reporting, advertising, cloud synchronization, or 
 
 ## 6. Android backup
 
-The phone app manifest sets `android:allowBackup="true"`. No separate `backup_rules.xml` or `data_extraction_rules.xml` file was found in the project. Android may therefore include app data in system backups depending on the OS version, device settings, and available system backup services.
+Both the phone app and the Wear OS app set `android:allowBackup="false"` in their manifests: Android automatic backup is disabled for the app. Settings, alarms and calendar reminders are not included in system backups and are not uploaded to a Google account.
 
-Backup is handled by Android and depends on the OS version, device settings, and available system services. Users can manage backup through Android settings. Backup remains enabled in this version of the project.
+Reminders can be moved to another device only manually — by exporting a .ics or .vcs file that the user chooses and saves.
 
 ## 7. Security and deletion
 
-Settings are stored in the app's private storage on the relevant device. Uninstalling the app or clearing its data through Android may delete local settings and alarms. If Android backup is enabled by the user, backup copies may be subject to the system service's settings.
+Settings are stored in the app's private storage on the relevant device. Uninstalling the app or clearing its data through Android deletes local settings, alarms and reminders; the app keeps no backup.
 
 ## 8. Children
 
