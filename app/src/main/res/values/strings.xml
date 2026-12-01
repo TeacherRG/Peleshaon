@@ -420,4 +420,9 @@
     <string name="skin_adaptive">Adaptive (day / night)</string>
     <string name="skin_jerusalem">Jerusalem</string>
     <string name="skin_nature">Nature</string>
+
+    <!-- выход звёзд 8,5° (как исход Шабата) -->
+    <string name="z_s_tzait_85">Stars 8.5°</string>
+    <string name="z_t_tzait_85">Nightfall (8.5°)</string>
+    <string name="z_d_tzait_85">The sun is 8.5° below the horizon — the same time as the end of Shabbat and Yom Tov. A little later than nightfall per the Alter Rebbe (7°).</string>
 </resources>

@@ -81,6 +81,13 @@ class TzaitAlterRebbeTest {
 
     @Test fun shownInTheDayList() {
         val types = ZmanimEngine.itemsOf(LocalDate.of(2026, 12, 21), vienna).map { it.type }
-        assertTrue(ZmanType.TZAIT in types && ZmanType.TZAIT_AR in types)
+        assertTrue(ZmanType.TZAIT in types && ZmanType.TZAIT_AR in types && ZmanType.TZAIT_85 in types)
+    }
+
+    @Test fun eightAndHalfDegreesEqualsShabbatEnd() {
+        val d = LocalDate.of(2026, 12, 26)
+        val z = ZmanimService.calculate(d, ZmanimConfig(vienna))
+        val item = assertNotNull(ZmanimEngine.itemsOf(d, vienna).find { it.type == ZmanType.TZAIT_85 })
+        assertEquals(z.shabbatEnd, item.exactTime.toInstant())
     }
 }

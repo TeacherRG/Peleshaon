@@ -420,4 +420,9 @@
     <string name="skin_adaptive">Automatisch (Tag / Nacht)</string>
     <string name="skin_jerusalem">Jerusalem</string>
     <string name="skin_nature">Natur</string>
+
+    <!-- выход звёзд 8,5° (как исход Шабата) -->
+    <string name="z_s_tzait_85">Sterne 8,5°</string>
+    <string name="z_t_tzait_85">Sternenaufgang (8,5°)</string>
+    <string name="z_d_tzait_85">Die Sonne steht 8,5° unter dem Horizont — dieselbe Zeit wie der Ausgang von Schabbat und Jom Tow. Etwas später als der Sternenaufgang nach dem Alter Rebbe (7°).</string>
 </resources>

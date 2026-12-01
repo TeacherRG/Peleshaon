@@ -23,6 +23,7 @@ internal fun short(id: String): Int = when (id) {
         ZmanType.SUNSET -> R.string.z_s_sunset
         ZmanType.TZAIT -> R.string.z_s_tzait
         ZmanType.TZAIT_AR -> R.string.z_s_tzait_ar
+        ZmanType.TZAIT_85 -> R.string.z_s_tzait_85
     }
 }
 
@@ -44,6 +45,7 @@ internal fun full(id: String): Int = when (id) {
         ZmanType.SUNSET -> R.string.z_t_sunset
         ZmanType.TZAIT -> R.string.z_t_tzait
         ZmanType.TZAIT_AR -> R.string.z_t_tzait_ar
+        ZmanType.TZAIT_85 -> R.string.z_t_tzait_85
     }
 }
 
@@ -65,6 +67,7 @@ internal fun about(id: String): Int = when (id) {
         ZmanType.SUNSET -> R.string.z_d_sunset
         ZmanType.TZAIT -> R.string.z_d_tzait
         ZmanType.TZAIT_AR -> R.string.z_d_tzait_ar
+        ZmanType.TZAIT_85 -> R.string.z_d_tzait_85
     }
 }
 

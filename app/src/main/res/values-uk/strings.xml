@@ -422,4 +422,9 @@
     <string name="skin_adaptive">Адаптивна (день / ніч)</string>
     <string name="skin_jerusalem">Єрусалим</string>
     <string name="skin_nature">Природна</string>
+
+    <!-- выход звёзд 8,5° (как исход Шабата) -->
+    <string name="z_s_tzait_85">Зорі 8,5°</string>
+    <string name="z_t_tzait_85">Вихід зірок (8,5°)</string>
+    <string name="z_d_tzait_85">Сонце на 8,5° під горизонтом — той самий час, що вихід Шабату і Йом Тову. Трохи пізніше виходу зірок за Алтер Ребе (7°).</string>
 </resources>

@@ -101,6 +101,7 @@ fun zmanColor(type: ZmanType): Color = when (type) {
     ZmanType.SUNSET -> ClockColors.Bad
     ZmanType.TZAIT -> ClockColors.Ink2
     ZmanType.TZAIT_AR -> ClockColors.Tchelet
+    ZmanType.TZAIT_85 -> ClockColors.TcheletDeep
 }
 
 /** Время дня на циферблате: ZmanType.name, или CANDLES / HAVDALAH. */

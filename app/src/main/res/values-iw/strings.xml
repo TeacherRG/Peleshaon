@@ -421,4 +421,9 @@
     <string name="skin_adaptive">מתאים (יום / לילה)</string>
     <string name="skin_jerusalem">ירושלים</string>
     <string name="skin_nature">טבע</string>
+
+    <!-- выход звёзд 8,5° (как исход Шабата) -->
+    <string name="z_s_tzait_85">צאה״כ 8.5°</string>
+    <string name="z_t_tzait_85">צאת הכוכבים (8.5°)</string>
+    <string name="z_d_tzait_85">השמש 8.5° מתחת לאופק — אותו זמן כמו צאת השבת ויום טוב. מעט אחרי צאת הכוכבים לשיטת אדמו״ר הזקן (7°).</string>
 </resources>

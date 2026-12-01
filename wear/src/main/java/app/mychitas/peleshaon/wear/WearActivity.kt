@@ -337,4 +337,5 @@ private fun shortLabel(type: ZmanType): Int = when (type) {
     ZmanType.SUNSET -> R.string.zs_sunset
     ZmanType.TZAIT -> R.string.zs_tzait
     ZmanType.TZAIT_AR -> R.string.zs_tzait_ar
+    ZmanType.TZAIT_85 -> R.string.zs_tzait_85
 }

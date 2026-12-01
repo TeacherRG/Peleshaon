@@ -37,7 +37,9 @@ enum class ZmanType(val isDeadline: Boolean, val defaultPinned: Boolean, val rou
     SUNSET(isDeadline = true, defaultPinned = true, roundDown = true),
     TZAIT(isDeadline = false, defaultPinned = false, roundDown = false),
     /** Выход звёзд по Алтер Ребе — солнце на 7° под горизонтом (владелец, 25.11.2026). */
-    TZAIT_AR(isDeadline = false, defaultPinned = false, roundDown = false)
+    TZAIT_AR(isDeadline = false, defaultPinned = false, roundDown = false),
+    /** Выход звёзд 8,5° — как исход Шабата, показывается каждый день рядом с 7° (владелец, 01.12.2026). */
+    TZAIT_85(isDeadline = false, defaultPinned = false, roundDown = false)
 }
 
 data class ZmanItem(
@@ -279,7 +281,8 @@ object ZmanimEngine {
             ZmanType.PLAG_HAMINCHA to z.plagHamincha,
             ZmanType.SUNSET to z.sunset,
             ZmanType.TZAIT to z.ordinaryTzait,
-            ZmanType.TZAIT_AR to z.tzaitAlterRebbe
+            ZmanType.TZAIT_AR to z.tzaitAlterRebbe,
+            ZmanType.TZAIT_85 to z.shabbatEnd
         )
         return rawMap.mapNotNull { (type, instant) ->
             val zdt = instant?.atZone(zoneId) ?: return@mapNotNull null
