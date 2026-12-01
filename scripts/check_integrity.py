@@ -65,7 +65,13 @@ def main() -> None:
         gradle = read(f"{module}/build.gradle.kts")
         check('applicationId = "app.niflaot.peleshaon"' in gradle,
               f"{module}: wrong applicationId (must match Niflaot phone/watch ID)")
-        check("versionCode = 6" in gradle, f"{module}: unexpected version")
+        expected = "versionCode = 7" if module == "app" else "versionCode = 100007"
+        check(expected in gradle, f"{module}: unexpected version (expected {expected})")
+        # Google Play: new apps and updates must target API 36 on phones and API 35 on Wear OS.
+        target = "targetSdk = 36" if module == "app" else "targetSdk = 35"
+        check(target in gradle, f"{module}: Google Play target API requirement ({target})")
+        check('signingConfigs.findByName("upload")' in gradle and ".jks" not in gradle,
+              f"{module}: release must use the external upload key only")
         manifest = ET.parse(ROOT / module / "src" / "main" / "AndroidManifest.xml")
         namespace = "{http://schemas.android.com/apk/res/android}"
         app = manifest.getroot().find("application")
@@ -140,7 +146,7 @@ def main() -> None:
     check("getQuietStart(today, cityName, lat, lon, zoneId, earlyShabbatMinutes)" in guard,
           "Early Friday silence not used by ShabbatGuard")
     cal = read("app/src/main/java/app/mychitas/peleshaon/ui/CalendarSheet.kt")
-    check("ZmanimEngine.havdalahOn(d.date, city)" in cal and
+    check("ZmanimEngine.havdalahOn(date, city)" in cal and
           "CandleTransition.BEFORE_SUNSET" in cal and
           "ZmanimEngine.END_MIN" not in cal,
           "Calendar candle/havdalah transition regression")
@@ -149,8 +155,26 @@ def main() -> None:
     wear = read("wear/src/main/java/app/mychitas/peleshaon/wear/WearActivity.kt")
     check("WatchRing(cityNow, half, halfItems, next)" in wear,
           "Wear halachic half-day ring regression")
-    check("selectedCommunity" in wear and "selectedCity" in wear,
-          "Wear OS independent community/city selectors are missing")
+    check("selectedCity" in wear and "Minhag" not in wear,
+          "Wear OS city selector missing, or the removed community choice came back")
+    # Community choice was removed (owner, 25.11.2026): everything follows the Alter Rebbe.
+    check("enum class Minhag" not in engine and "Minhag" not in service31,
+          "Community (minhag) selection reintroduced")
+    check("minchaGedolaAlterRebbe" in service31 and "MINCHA_GEDOLA_AR" in engine,
+          "Alter Rebbe mincha gedola (greater of half proportional hour or 30 minutes) missing")
+    check("TZAIT_ALTER_REBBE_ZENITH = 97.0" in service31 and "TZAIT_AR" in engine,
+          "Alter Rebbe nightfall at 7 degrees missing")
+    check("TZAIT_85 to z.shabbatEnd" in engine,
+          "Daily nightfall at 8.5 degrees (next to 7 degrees) missing")
+    # Help articles (res/raw) must exist in every app language with the same section count.
+    raw_base = ROOT / "app" / "src" / "main" / "res"
+    for article in sorted(p.name for p in (raw_base / "raw").glob("*.txt")):
+        counts = {}
+        for locale in LOCALES:
+            path = raw_base / locale.replace("values", "raw") / article
+            check(path.exists(), f"Help article {article} missing in {path.parent.name}")
+            counts[locale] = sum(1 for l in path.read_text(encoding="utf-8").splitlines() if l.startswith("## "))
+        check(len(set(counts.values())) == 1, f"Help article {article}: section counts differ {counts}")
     print(f"OK: phone {len(resources['values'])} keys, Wear {len(wear_resources['values'])} keys × {len(LOCALES)} languages")
     print("OK: upstream package/manifest, Shma formula, alarm isolation, polar fallback")
 

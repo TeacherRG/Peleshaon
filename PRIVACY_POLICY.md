@@ -2,12 +2,12 @@
 
 **Продукт:** Пеле Шаон Луах (Pele Shaon Luach)  
 **Платформа:** Android и Wear OS  
-**Статус документа:** предварительная версия; требуется финальная проверка перед публикацией  
-**Дата вступления в силу:** будет указана перед публикацией
+**Статус документа:** действует для бета-версии 1.0.0-beta4 (versionCode 7; Wear OS — 100007)  
+**Дата вступления в силу:** 23 ноября 2026 г.
 
 ## 1. Разработчик и контакт
 
-По вопросам конфиденциальности обращайтесь: **Office@niflaot.app**.
+По вопросам конфиденциальности обращайтесь: **office@niflaot.app**.
 
 ## 2. Что делает приложение
 
@@ -28,6 +28,9 @@
 - список пользовательских будильников и их настройки;
 - состояние и отметка времени таймера ожидания между мясным и молочным;
 - настройки напоминаний, времени зажигания свечей, первого знакомства с приложением и другие рабочие предпочтения.
+- напоминания календаря, созданные пользователем или импортированные им из файла: название, заметка, дата, время, правило повтора и время уведомления.
+
+Импорт и экспорт напоминаний выполняются только через файлы, которые пользователь сам выбирает или создаёт в системном окне выбора файлов (форматы iCalendar `.ics`, vCalendar `.vcs`, а также ZIP-выгрузка Google Календаря). Приложение не подключается к Google Календарю или другим онлайн-сервисам и не читает системный календарь устройства; файл обрабатывается на телефоне, а созданный при экспорте файл остаётся там, куда его сохранил пользователь.
 
 Версия Wear OS отдельно сохраняет в приватных настройках часов выбранный город из каталога, общину и настройку минут до зажигания свечей.
 
@@ -56,13 +59,13 @@
 
 ## 6. Резервное копирование Android
 
-В манифесте телефонного приложения указано `android:allowBackup="true"`. В проекте не найдено отдельного файла правил резервного копирования `backup_rules.xml` или `data_extraction_rules.xml`. Поэтому данные приложения могут быть включены в системное резервное копирование Android в зависимости от версии системы, настроек устройства и доступных системных сервисов.
+В манифестах приложения для телефона и для часов Wear OS указано `android:allowBackup="false"`: автоматическое резервное копирование Android для приложения отключено. Настройки, будильники и напоминания календаря не попадают в системную резервную копию и не загружаются в аккаунт Google.
 
-Резервное копирование контролируется Android и настройками пользователя. Перед публикацией разработчику следует отдельно решить, допустимо ли резервное копирование настроек будильников, выбранного города и введённых вручную координат, и при необходимости задать явные правила исключения/включения данных.
+Перенести напоминания на другое устройство можно только вручную — экспортом в файл .ics или .vcs, который пользователь сам выбирает и сохраняет.
 
 ## 7. Безопасность и удаление данных
 
-Настройки хранятся в приватном хранилище приложения на соответствующем устройстве. Удаление приложения или очистка его данных Android может удалить локальные настройки и будильники. Если пользователь использует резервное копирование Android, копии могут подчиняться настройкам системного сервиса.
+Настройки хранятся в приватном хранилище приложения на соответствующем устройстве. Удаление приложения или очистка его данных Android удаляет локальные настройки, будильники и напоминания; резервной копии у приложения нет.
 
 ## 8. Дети
 
@@ -78,8 +81,8 @@
 
 **Product:** Pele Shaon Luach  
 **Platforms:** Android and Wear OS  
-**Document status:** Preliminary; final review required before publication  
-**Effective date:** To be added before publication
+**Document status:** In effect for beta 1.0.0-beta4 (versionCode 7; Wear OS — 100007)  
+**Effective date:** November 23, 2026
 
 ## 1. Developer and contact
 
@@ -104,6 +107,9 @@ The reviewed phone code stores settings locally on the Android device in the app
 - custom alarm list and settings;
 - the state and timestamp of the meat-to-dairy waiting timer;
 - reminder settings, candle-lighting offset, onboarding completion, and other operational preferences.
+- calendar reminders created by the user or imported by the user from a file: title, note, date, time, repeat rule, and notification time.
+
+Reminder import and export work only through files that the user picks or creates in the system file picker (iCalendar `.ics`, vCalendar `.vcs`, and the Google Calendar ZIP export). The app does not connect to Google Calendar or any other online service and does not read the device's system calendar; the file is processed on the phone, and an exported file stays wherever the user saved it.
 
 The Wear OS version separately stores the catalog city selection, community, and candle-lighting offset in the watch app's private preferences.
 
@@ -132,13 +138,13 @@ If accounts, analytics, crash reporting, advertising, cloud synchronization, or 
 
 ## 6. Android backup
 
-The phone app manifest sets `android:allowBackup="true"`. No separate `backup_rules.xml` or `data_extraction_rules.xml` file was found in the project. Android may therefore include app data in system backups depending on the OS version, device settings, and available system backup services.
+Both the phone app and the Wear OS app set `android:allowBackup="false"` in their manifests: Android automatic backup is disabled for the app. Settings, alarms and calendar reminders are not included in system backups and are not uploaded to a Google account.
 
-Backup is controlled by Android and the user's device settings. Before publication, the developer should decide whether alarm settings, selected cities, and manually entered coordinates may be backed up, and configure explicit include/exclude rules if needed.
+Reminders can be moved to another device only manually — by exporting a .ics or .vcs file that the user chooses and saves.
 
 ## 7. Security and deletion
 
-Settings are stored in the app's private storage on the relevant device. Uninstalling the app or clearing its data through Android may delete local settings and alarms. If Android backup is enabled by the user, backup copies may be subject to the system service's settings.
+Settings are stored in the app's private storage on the relevant device. Uninstalling the app or clearing its data through Android deletes local settings, alarms and reminders; the app keeps no backup.
 
 ## 8. Children
 

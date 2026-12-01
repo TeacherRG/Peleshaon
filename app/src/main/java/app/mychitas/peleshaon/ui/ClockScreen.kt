@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -90,7 +92,6 @@ import app.mychitas.peleshaon.domain.CityOption
 import app.mychitas.peleshaon.domain.Dial
 import app.mychitas.peleshaon.domain.ZmanType
 import app.mychitas.peleshaon.domain.ZmanimEngine
-import app.mychitas.peleshaon.domain.Minhag
 import app.mychitas.peleshaon.domain.JewishCal
 import app.mychitas.peleshaon.domain.Mevarchim
 import androidx.compose.ui.res.pluralStringResource
@@ -111,7 +112,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Окно поверх часов: город, Шабат, два будильника, все времена, «Как считаем». */
-private enum class Panel { SETTINGS, CITY, SHABBAT, WAKE, STUDY, CUSTOM, TIMES, INFO, PRIVACY, CALENDAR }
+private enum class Panel { SETTINGS, CITY, SHABBAT, WAKE, STUDY, CUSTOM, TIMES, INFO, PRIVACY, CALENDAR, ABOUT, JTIME }
 
 /** «осталось / через N ч M мин» — как на сайте: минуты вверх, больше суток — дни и часы. */
 private fun until(context: Context, now: ZonedDateTime, at: ZonedDateTime, deadline: Boolean): String {
@@ -130,10 +131,13 @@ private val HHMM: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 fun ClockScreen(
     onNightScreen: () -> Unit,
     onIntro: () -> Unit = {},
+    onTour: () -> Unit = {},
     onMoon: () -> Unit = {},
     onCompass: () -> Unit = {},
     requestedAlarm: androidx.compose.runtime.MutableState<String?>? = null,
-    requestedCalendar: androidx.compose.runtime.MutableState<Int>? = null
+    requestedCalendar: androidx.compose.runtime.MutableState<Int>? = null,
+    // подсказки первого запуска: что где находится (null — не показываются)
+    tour: TourState? = null
 ) {
     val context = LocalContext.current
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
@@ -224,7 +228,7 @@ fun ClockScreen(
             }
             // ---- шапка: город, дата, «Как считаем»
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Chip(onClick = { panel = Panel.CITY }, modifier = Modifier.widthIn(max = 124.dp)) {
+                Chip(onClick = { panel = Panel.CITY }, modifier = Modifier.widthIn(max = 124.dp).tourTarget(tour, TourKeys.CITY)) {
                     Text("📍", fontSize = 14.sp)
                     Text(city.title(locale), maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = ClockColors.Ink)
                     Text("▾", fontSize = 12.sp, color = ClockColors.TcheletDeep)
@@ -235,7 +239,7 @@ fun ClockScreen(
                     shape = RoundedCornerShape(16.dp),
                     color = ClockColors.Surface,
                     border = BorderStroke(1.dp, ClockColors.Line),
-                    modifier = Modifier.weight(1f).padding(horizontal = 6.dp)
+                    modifier = Modifier.weight(1f).padding(horizontal = 6.dp).tourTarget(tour, TourKeys.DATE)
                 ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -243,7 +247,6 @@ fun ClockScreen(
                 ) {
                     // «7 кислева 5787» крупно; ниже — буквами и гражданская дата; нажатие — календарь
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text("📅", fontSize = 14.sp, modifier = Modifier.padding(end = 4.dp, bottom = 5.dp))
                         Text("${jd.day}", color = ClockColors.GoldDeep, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 30.sp)
                         Spacer(Modifier.width(5.dp))
                         Text(
@@ -258,13 +261,12 @@ fun ClockScreen(
                         day.jewishDateHebrew + " · " + cityNow.format(DateTimeFormatter.ofPattern("EEE d MMM", locale)),
                         color = ClockColors.Ink2, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
-                    if (day.isNextJewishDayAfterSunset) Text(stringResource(R.string.evening), color = ClockColors.Muted, fontSize = 11.sp, textAlign = TextAlign.Center)
                 }
                 }
                 // меню: компас, настройки, помощь (владелец, 18.11.2026)
                 Box {
                     var menu by remember { mutableStateOf(false) }
-                    Chip(onClick = { menu = true }, round = true) {
+                    Chip(onClick = { menu = true }, round = true, modifier = Modifier.tourTarget(tour, TourKeys.MENU)) {
                         Text("☰", fontSize = 18.sp, color = ClockColors.TcheletDeep)
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = ClockColors.SheetBg) {
@@ -284,75 +286,35 @@ fun ClockScreen(
             }
 
             // ---- циферблат на всё место и подсказка у точки
-            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth().tourTarget(tour, TourKeys.DIAL)) {
                 if (day.isPolarAnomaly) {
                     Text(stringResource(R.string.polar), color = ClockColors.Ink2, textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.Center).padding(24.dp))
                 }
                 val mainTimeType = remember(version) { Prefs.mainTimeType(context) }
-                val subdialEnabled = remember(version) { Prefs.subdialEnabled(context) }
                 val mainAnalog = remember(version) { Prefs.faceStyle(context) == Prefs.FACE_ANALOG }
-                val secondaryAnalog = remember(version) { Prefs.secondaryFaceStyle(context) == Prefs.FACE_ANALOG }
-                val civilTimeText = cityNow.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT))
-                val halachicTimeText = half?.let {
-                    val elapsed = (it.frac(cityNow).coerceIn(0.0, 0.99999) * 12.0 * 60.0).toInt()
-                    String.format(Locale.ROOT, "%02d:%02d", elapsed / 60, elapsed % 60)
-                } ?: "--:--"
-                val primaryTimeText = if (mainTimeType == Prefs.TIME_HALACHIC) halachicTimeText else civilTimeText
-                val secondaryTimeText = if (mainTimeType == Prefs.TIME_HALACHIC) civilTimeText else halachicTimeText
+                val skin = remember(version) { FaceSkin.of(Prefs.faceSkin(context)) }.resolve(ClockTheme.light)
+                val showZmanim = remember(version) { Prefs.showZmanim(context) }
+                val info = remember(version, minute, day, half) { faceInfo(context, city, cityNow, day, half) }
+                // малый циферблат с галахическим временем меняется не раз в минуту — пересчитать каждую секунду
+                val liveInfo = if (info.subText != null && info.subLabel != null && mainTimeType == Prefs.TIME_CIVIL)
+                    info.copy(subText = halachicText(half, cityNow)) else info
                 BigFace(
                     now = cityNow,
                     zone = zone,
                     half = half,
                     ring = ring,
-                    events = events,
+                    events = if (showZmanim) events else emptyList(),
                     active = pop?.first,
                     tziruf = tziruf,
                     modifier = Modifier.fillMaxSize(),
-                    hourLabel = hourLabel,
-                    timeText = primaryTimeText,
+                    timeText = if (mainTimeType == Prefs.TIME_HALACHIC) halachicText(half, cityNow)
+                        else cityNow.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)),
                     analog = mainAnalog,
                     timeSystemHalachic = mainTimeType == Prefs.TIME_HALACHIC,
+                    skin = skin,
+                    info = liveInfo,
                     onPick = { id, fx, fy -> pop = if (id == null || pop?.first == id) null else Triple(id, fx, fy) }
                 )
-                if (subdialEnabled) {
-                    val secondaryIsHalachic = mainTimeType == Prefs.TIME_CIVIL
-                    Surface(
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).size(94.dp),
-                        shape = CircleShape,
-                        color = Color.Transparent,
-                        border = BorderStroke(1.5.dp, if (secondaryIsHalachic) ClockColors.Gold else ClockColors.TcheletDeep),
-                        shadowElevation = 5.dp
-                    ) {
-                        Box(modifier = Modifier.fillMaxSize()) {
-                            Image(
-                                painter = painterResource(R.drawable.clock_halachic_face),
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize().clip(CircleShape),
-                                contentScale = ContentScale.Crop
-                            )
-                            Box(
-                                modifier = Modifier.fillMaxSize().background(
-                                    if (ClockTheme.light) Color(0xBFF8F3E8) else Color(0x990B1532),
-                                    CircleShape
-                                )
-                            )
-                            Column(
-                                modifier = Modifier.fillMaxSize(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                if (secondaryAnalog) {
-                                    MiniAnalogHands(secondaryTimeText, secondaryIsHalachic, Modifier.size(56.dp))
-                                    TimeSystemMark(secondaryIsHalachic, Modifier.size(18.dp))
-                                } else {
-                                    TimeSystemMark(secondaryIsHalachic, Modifier.size(20.dp))
-                                    Text(secondaryTimeText, color = ClockColors.Ink, fontSize = 19.sp,
-                                        fontWeight = FontWeight.Bold, maxLines = 1)
-                                }
-                            }
-                        }
-                    }
-                }
                 val p = pop
                 val e = p?.let { pp -> events.find { it.id == pp.first } }
                 if (p != null && e != null) {
@@ -395,8 +357,10 @@ fun ClockScreen(
                 MoonPill(kl, onClick = onMoon)
             } else if (pop == null && mev != null) {
                 MevarchimPill(mev, onClick = { panel = Panel.SHABBAT })
-            } else if (pop == null && !day.isPolarAnomaly) {
-                Text(stringResource(R.string.hint), color = ClockColors.Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
+            } else if (pop == null && !day.isPolarAnomaly && Prefs.showZmanim(context)) {
+                // подсказка — на полупрозрачной плашке: под ней яркий закат фона
+                Text(stringResource(R.string.hint), color = ClockColors.Ink2, fontSize = 12.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.background(ClockColors.Surface, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 3.dp))
             }
 
             // ---- кнопки внизу: Шабат · Будильник · Учёба · Времена
@@ -412,13 +376,15 @@ fun ClockScreen(
             val nextStudy = remember(version, city, minute) { AlarmRules.nextRing(Prefs.alarm(context, Prefs.TORAH), cityNow, city, Prefs.earlyShabbatMinutes(context)) }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DockTool("🕯️", stringResource(R.string.dock_shabbat),
-                    (if (shabbatOn) sh.havdalah else sh.candles)?.let(wdTime) ?: "—", Modifier.weight(1f), live = shabbatOn) { panel = Panel.SHABBAT }
-                DockTool("⏰", stringResource(R.string.dock_alarm), nextWake?.let(wdTime) ?: off, Modifier.weight(1f)) { panel = Panel.WAKE }
-                DockTool("📖", stringResource(R.string.dock_study), nextStudy?.let(wdTime) ?: off, Modifier.weight(1f)) { panel = Panel.STUDY }
+                    (if (shabbatOn) sh.havdalah else sh.candles)?.let(wdTime) ?: "—", Modifier.weight(1f).tourTarget(tour, TourKeys.SHABBAT), live = shabbatOn) { panel = Panel.SHABBAT }
+                DockTool("⏰", stringResource(R.string.dock_alarm), nextWake?.let(wdTime) ?: off, Modifier.weight(1f).tourTarget(tour, TourKeys.ALARM)) { panel = Panel.WAKE }
+                DockTool("📖", stringResource(R.string.dock_study), nextStudy?.let(wdTime) ?: off, Modifier.weight(1f).tourTarget(tour, TourKeys.STUDY)) { panel = Panel.STUDY }
                 DockTool("🕘", stringResource(R.string.dock_times),
-                    stringResource(if (day.isNextJewishDayAfterSunset) R.string.tomorrow_word else R.string.today), Modifier.weight(1f)) { panel = Panel.TIMES }
+                    stringResource(if (day.isNextJewishDayAfterSunset) R.string.tomorrow_word else R.string.today), Modifier.weight(1f).tourTarget(tour, TourKeys.TIMES)) { panel = Panel.TIMES }
             }
         }
+        // подсказки первого запуска — поверх всего экрана
+        if (tour != null && panel == null) TourOverlay(tour)
     }
 
     // ---- окна
@@ -437,6 +403,7 @@ fun ClockScreen(
                     ClockTheme.refresh(context)
                     AlarmScheduler.rescheduleAllFromPrefs(context)
                     app.mychitas.peleshaon.moon.MoonReminder.schedule(context)
+                    app.mychitas.peleshaon.reminder.ReminderNotifier.schedule(context)
                     app.mychitas.peleshaon.live.Live.updateAsync(context)
                     pop = null
                     bump()
@@ -462,8 +429,12 @@ fun ClockScreen(
                         Prefs.setTziruf(context, it)
                         app.mychitas.peleshaon.live.Live.updateAsync(context)
                     })
-                Panel.INFO -> InfoSheet(onNightScreen = { panel = null; onNightScreen() }, onIntro = { panel = null; onIntro() }, onPrivacy = { panel = Panel.PRIVACY })
+                Panel.INFO -> InfoSheet(onNightScreen = { panel = null; onNightScreen() }, onIntro = { panel = null; onIntro() },
+                    onAbout = { panel = Panel.ABOUT }, onJewishTime = { panel = Panel.JTIME },
+                    onTour = { panel = null; onTour() })
                 Panel.PRIVACY -> PrivacySheet()
+                Panel.ABOUT -> AboutSheet(onBack = { panel = Panel.INFO }, onPrivacy = { panel = Panel.PRIVACY })
+                Panel.JTIME -> JewishTimeSheet(onBack = { panel = Panel.INFO })
                 Panel.CALENDAR -> CalendarSheet(city, cityNow)
                 Panel.SETTINGS -> SettingsSheet(onChange = bump)
             }
@@ -542,6 +513,7 @@ private fun NoCityClockScreen(
                     Prefs.setCity(context, chosen)
                     AlarmScheduler.rescheduleAllFromPrefs(context)
                     app.mychitas.peleshaon.moon.MoonReminder.schedule(context)
+                    app.mychitas.peleshaon.reminder.ReminderNotifier.schedule(context)
                     Live.updateAsync(context)
                     panel = null
                     onChanged()
@@ -549,8 +521,11 @@ private fun NoCityClockScreen(
                 Panel.CALENDAR -> CalendarNoCity(now.toLocalDate())
                 Panel.SETTINGS -> SettingsSheet(onChange = onChanged)
                 Panel.INFO -> InfoSheet(onNightScreen = { panel = null; onNightScreen() },
-                    onIntro = { panel = null; onIntro() }, onPrivacy = { panel = Panel.PRIVACY })
+                    onIntro = { panel = null; onIntro() },
+                    onAbout = { panel = Panel.ABOUT }, onJewishTime = { panel = Panel.JTIME })
                 Panel.PRIVACY -> PrivacySheet()
+                Panel.ABOUT -> AboutSheet(onBack = { panel = Panel.INFO }, onPrivacy = { panel = Panel.PRIVACY })
+                Panel.JTIME -> JewishTimeSheet(onBack = { panel = Panel.INFO })
                 else -> Text(stringResource(R.string.city_required_for_halacha),
                     modifier = Modifier.padding(24.dp), color = ClockColors.Ink)
             }
@@ -707,7 +682,7 @@ private fun SheetColumn(content: @Composable () -> Unit) {
 // ---------------------------------------------------------------- город
 
 @Composable
-internal fun CitySheet(city: CityOption, auto: Boolean, title: Boolean = true, onPick: (CityOption?) -> Unit) {
+internal fun CitySheet(city: CityOption, auto: Boolean, title: Boolean = true, showCurrent: Boolean = true, onPick: (CityOption?) -> Unit) {
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     var q by remember { mutableStateOf("") }
     var manualOpen by remember { mutableStateOf(false) }
@@ -725,11 +700,13 @@ internal fun CitySheet(city: CityOption, auto: Boolean, title: Boolean = true, o
     }
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
         if (title) SheetTitle(stringResource(R.string.city))
-        Text(
-            city.title(locale) + if (auto) " · " + stringResource(R.string.city_auto) else "",
-            color = ClockColors.Gold, fontWeight = FontWeight.Bold
-        )
-        Spacer(Modifier.height(8.dp))
+        if (showCurrent) {
+            Text(
+                city.title(locale) + if (auto) " · " + stringResource(R.string.city_auto) else "",
+                color = ClockColors.Gold, fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(8.dp))
+        }
         OutlinedTextField(
             value = q,
             onValueChange = { q = it },
@@ -877,7 +854,6 @@ private fun ShabbatSheet(
 /** 7-й час ночи Шабата: с … до … — в этот час не делают кидуш. */
 @Composable
 private fun SeventhHour(friday: LocalDate, city: CityOption, now: ZonedDateTime) {
-    if (ZmanimEngine.minhag != Minhag.CHABAD) return
     val h = remember(friday, city) { ZmanimEngine.seventhHourOfShabbatNight(friday, city) }
     if (!now.isBefore(h.second)) return
     val z = city.zone()
@@ -938,7 +914,7 @@ private fun MevarchimBlock(m: Mevarchim) {
     val rc = m.roshChodesh.joinToString(" · ") { it.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale)) }
     Text(stringResource(R.string.mev_rc, rc), color = ClockColors.Ink2)
     Note(stringResource(R.string.mev_note))
-    if (ZmanimEngine.minhag == Minhag.CHABAD) Note(stringResource(R.string.mev_tehillim))
+    Note(stringResource(R.string.mev_tehillim))
 }
 
 // ---------------------------------------------------------------- будильники
@@ -1215,7 +1191,7 @@ private fun LinkButton(text: String, route: String, modifier: Modifier) {
             val lang = when (Locale.getDefault().language) {
                 "ru", "uk", "be" -> "ru"; "de" -> "de"; "iw", "he" -> "he"; else -> "en"
             }
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://niflaot.mychitas.app/?lang=$lang&ref=app#/$route")))
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://niflaot.app/?lang=$lang&ref=app#/$route")))
         },
         shape = RoundedCornerShape(12.dp),
         color = ClockColors.Surface,
@@ -1257,6 +1233,8 @@ private fun TimesSheet(
             else -> null
         }
         fri?.let { SeventhHour(it, city, now) }
+        // свечи и исход Шабата / праздника — как в календаре (владелец, 25.11.2026: «все времена, как в календаре»)
+        ShabbatTimeRows(if (tomorrow) now.toLocalDate().plusDays(1) else now.toLocalDate(), city)
         Column {
             for (z in items) {
                 val past = !z.roundedTime.isAfter(now)
@@ -1343,15 +1321,27 @@ private fun TimesSheet(
 // ---------------------------------------------------------------- как считаем
 
 @Composable
-private fun InfoSheet(onNightScreen: () -> Unit, onIntro: () -> Unit, onPrivacy: () -> Unit) {
+private fun InfoSheet(
+    onNightScreen: () -> Unit,
+    onIntro: () -> Unit,
+    onAbout: () -> Unit,
+    onJewishTime: () -> Unit,
+    onTour: (() -> Unit)? = null
+) {
     SheetColumn {
         SheetTitle(stringResource(R.string.help))
+        // подпункты «Помощи» (владелец, 25.11.2026): 1. О программе, 2. Еврейское время
+        HelpItem("ℹ️", stringResource(R.string.about_t), stringResource(R.string.about_sub), onAbout)
+        HelpItem("🕰️", stringResource(R.string.jt_t), stringResource(R.string.jt_sub), onJewishTime)
+        HorizontalDivider(color = ClockColors.Line)
         Text(stringResource(R.string.legend_t), fontWeight = FontWeight.Bold, color = ClockColors.Ink)
         DialLegend()
         Note("📅 " + stringResource(R.string.cal_hint))
+        // в шапке дата после заката уже следующая — объяснение здесь, а не строкой под датой (владелец, 24.11.2026)
+        Note("🌇 " + stringResource(R.string.evening))
         HorizontalDivider(color = ClockColors.Line)
         Text(stringResource(R.string.info), fontWeight = FontWeight.Bold, color = ClockColors.Ink)
-        Note(minhagNote())
+        Note(stringResource(R.string.note))
         Note(stringResource(R.string.shabbat_note))
         Note(stringResource(R.string.alarm_note))
         Note(stringResource(R.string.kl_help))
@@ -1366,17 +1356,66 @@ private fun InfoSheet(onNightScreen: () -> Unit, onIntro: () -> Unit, onPrivacy:
         HomeScreenHelp()
         Note(stringResource(R.string.ob5_l2))
         Note(stringResource(R.string.ob5_l3))
+        if (onTour != null) {
+            OutlinedButton(onClick = onTour, border = BorderStroke(1.dp, ClockColors.Line)) {
+                Text("💡 " + stringResource(R.string.tour_again), color = ClockColors.Ink)
+            }
+        }
         OutlinedButton(onClick = onIntro, border = BorderStroke(1.dp, ClockColors.Line)) {
             Text(stringResource(R.string.ob_again), color = ClockColors.Ink)
+        }
+    }
+}
+
+/** Пункт «Помощи», открывающий своё окно. */
+@Composable
+internal fun HelpItem(icon: String, title: String, sub: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = ClockColors.Surface,
+        border = BorderStroke(1.dp, ClockColors.Line),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(icon, fontSize = 22.sp, modifier = Modifier.padding(end = 12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = ClockColors.Ink)
+                Text(sub, fontSize = 13.sp, lineHeight = 18.sp, color = ClockColors.Muted)
+            }
+            Text("›", fontSize = 22.sp, color = ClockColors.TcheletDeep, modifier = Modifier.padding(start = 8.dp))
+        }
+    }
+}
+
+/** «← Помощь» — назад к списку подпунктов. */
+@Composable
+internal fun BackToHelp(onBack: () -> Unit) {
+    Text(
+        "‹ " + stringResource(R.string.help),
+        color = ClockColors.TcheletDeep, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+        modifier = Modifier.clickable(onClick = onBack).padding(vertical = 4.dp)
+    )
+}
+
+/** «О программе»: что умеет приложение, версия, сайт, почта, конфиденциальность. */
+@Composable
+private fun AboutSheet(onBack: () -> Unit, onPrivacy: () -> Unit) {
+    SheetColumn {
+        BackToHelp(onBack)
+        SheetTitle(stringResource(R.string.about_t))
+        Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold, fontSize = 18.sp, color = ClockColors.GoldDeep)
+        for (p in stringResource(R.string.about_desc).split("\n\n")) {
+            Text(p, fontSize = 14.5.sp, lineHeight = 21.sp, color = ClockColors.Ink2)
         }
         HorizontalDivider(color = ClockColors.Line)
         AboutBlock(onPrivacy)
     }
 }
 
-private const val SITE = "https://niflaot.mychitas.app/"
-private const val PRIVACY_URL = "https://niflaot.mychitas.app/peleshaon/privacy/"
-private const val MAIL = "Office@mychitas.app"
+private const val SITE = "https://niflaot.app/"
+private const val PRIVACY_URL = "https://niflaot.app/peleshaon/privacy/"
+private const val MAIL = "Office@niflaot.app"
 
 private fun langParam(): String = when (Locale.getDefault().language) {
     "ru", "uk", "be" -> "ru"; "de" -> "de"; "iw", "he" -> "he"; else -> "en"
@@ -1397,7 +1436,6 @@ private fun AboutBlock(onPrivacy: () -> Unit) {
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: ""
     }
-    Text(stringResource(R.string.about_t), fontWeight = FontWeight.Bold, color = ClockColors.Ink)
     Note(stringResource(R.string.about_by) + " · " + stringResource(R.string.about_version, version))
     LinkRow(stringResource(R.string.about_site)) { openUri(context, "$SITE?lang=${langParam()}&ref=app") }
     LinkRow(stringResource(R.string.about_mail)) { openUri(context, "mailto:$MAIL") }
@@ -1448,12 +1486,6 @@ private fun TzirufMore() {
 }
 
 /** Как считаем: у Хабада — прежний текст, у других общин — их правило и точность расчёта. */
-@Composable
-private fun minhagNote(): String = when (ZmanimEngine.minhag) {
-    Minhag.CHABAD -> stringResource(R.string.note)
-    Minhag.LITVISH -> stringResource(R.string.minhag_d_litvish) + " " + stringResource(R.string.note_acc)
-    Minhag.SEFARDI -> stringResource(R.string.minhag_d_sefardi) + " " + stringResource(R.string.note_acc)
-}
 
 /**
  * «Настройки» (владелец, 18.11.2026): язык, тема и община — Хабад, литовская, сефардская; по общине сами меняются
@@ -1519,82 +1551,101 @@ private fun SettingsSheet(onChange: () -> Unit) {
         Note(stringResource(R.string.theme_note))
         HorizontalDivider(color = ClockColors.Line)
 
-        // Two time systems share one face. The secondary face is always the opposite of the primary.
-        Text(stringResource(R.string.dual_clock_title), fontWeight = FontWeight.Bold, color = ClockColors.Ink)
+        // Оформление и устройство часов (владелец, 24.11.2026: «используй такие стили»)
+        val refresh = {
+            app.mychitas.peleshaon.live.Live.updateAsync(context)
+            onChange()
+        }
+        Text(stringResource(R.string.design_title), fontWeight = FontWeight.Bold, color = ClockColors.Ink)
+        var skinKey by remember { mutableStateOf(Prefs.faceSkin(context)) }
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            val previewNow = remember { ZonedDateTime.now() }
+            for (skin in FaceSkin.values()) {
+                val on = skinKey == skin.key
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.width(76.dp).clip(RoundedCornerShape(12.dp)).clickable {
+                        skinKey = skin.key
+                        Prefs.setFaceSkin(context, skin.key)
+                        refresh()
+                    }.padding(vertical = 4.dp)
+                ) {
+                    Box(
+                        modifier = Modifier.size(68.dp).border(
+                            if (on) 2.dp else 0.dp, if (on) ClockColors.Gold else Color.Transparent, CircleShape
+                        ).padding(3.dp)
+                    ) {
+                        BigFace(now = previewNow, zone = previewNow.zone, half = null, ring = null, events = emptyList(),
+                            active = null, tziruf = false, modifier = Modifier.fillMaxSize(), analog = true,
+                            timeText = "10:10", skin = skin.resolve(ClockTheme.light), seconds = false)
+                    }
+                    Text(stringResource(skin.title), fontSize = 12.sp, color = if (on) ClockColors.GoldDeep else ClockColors.Ink2,
+                        fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 2,
+                        textAlign = TextAlign.Center, lineHeight = 14.sp)
+                }
+            }
+        }
+
         var mainTimeType by remember { mutableStateOf(Prefs.mainTimeType(context)) }
-        var subdialEnabled by remember { mutableStateOf(Prefs.subdialEnabled(context)) }
         var mainFaceStyle by remember { mutableStateOf(Prefs.faceStyle(context)) }
+        var subdialEnabled by remember { mutableStateOf(Prefs.subdialEnabled(context)) }
         var secondaryFaceStyle by remember { mutableStateOf(Prefs.secondaryFaceStyle(context)) }
-        Text(stringResource(R.string.main_time_title), color = ClockColors.Ink2)
-        Text(stringResource(R.string.face_style_title), color = ClockColors.Muted, fontSize = 12.sp)
+        Text(stringResource(R.string.main_clock_title), fontWeight = FontWeight.Bold, color = ClockColors.Ink)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for ((style, label) in listOf(
-                Prefs.FACE_DIGITAL to R.string.face_digital,
-                Prefs.FACE_ANALOG to R.string.face_analog
-            )) {
+            for ((style, label) in listOf(Prefs.FACE_DIGITAL to R.string.face_digital, Prefs.FACE_ANALOG to R.string.face_analog)) {
                 FilterChip(
                     selected = mainFaceStyle == style,
-                    onClick = {
-                        mainFaceStyle = style
-                        Prefs.setFaceStyle(context, style)
-                        onChange()
-                    },
+                    onClick = { mainFaceStyle = style; Prefs.setFaceStyle(context, style); refresh() },
                     label = { Text(stringResource(label), fontSize = 13.sp) },
                     colors = chipColors()
                 )
             }
         }
+        Text(stringResource(R.string.time_type_title), color = ClockColors.Ink2, fontSize = 13.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for ((type, label) in listOf(
-                Prefs.TIME_CIVIL to R.string.civil_time_title,
-                Prefs.TIME_HALACHIC to R.string.halachic_time_title
-            )) {
+            for ((type, label) in listOf(Prefs.TIME_CIVIL to R.string.civil_time_title, Prefs.TIME_HALACHIC to R.string.halachic_time_title)) {
                 FilterChip(
                     selected = mainTimeType == type,
+                    onClick = { mainTimeType = type; Prefs.setMainTimeType(context, type); refresh() },
+                    label = { Text(stringResource(label), fontSize = 13.sp) },
+                    colors = chipColors()
+                )
+            }
+        }
+        Text(stringResource(R.string.extra_clock_title), fontWeight = FontWeight.Bold, color = ClockColors.Ink)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((key, label) in listOf(Prefs.FACE_DIGITAL to R.string.face_digital, Prefs.FACE_ANALOG to R.string.face_analog, "" to R.string.extra_hide)) {
+                FilterChip(
+                    selected = if (key.isEmpty()) !subdialEnabled else subdialEnabled && secondaryFaceStyle == key,
                     onClick = {
-                        mainTimeType = type
-                        Prefs.setMainTimeType(context, type)
-                        app.mychitas.peleshaon.live.Live.updateAsync(context)
-                        onChange()
+                        subdialEnabled = key.isNotEmpty()
+                        Prefs.setSubdialEnabled(context, subdialEnabled)
+                        if (key.isNotEmpty()) { secondaryFaceStyle = key; Prefs.setSecondaryFaceStyle(context, key) }
+                        refresh()
                     },
                     label = { Text(stringResource(label), fontSize = 13.sp) },
                     colors = chipColors()
                 )
             }
         }
-        FilterChip(
-            selected = subdialEnabled,
-            onClick = {
-                subdialEnabled = !subdialEnabled
-                Prefs.setSubdialEnabled(context, subdialEnabled)
-                onChange()
-            },
-            label = { Text(stringResource(R.string.secondary_dial_title), fontSize = 13.sp) },
-            colors = chipColors()
-        )
-        Text(
-            stringResource(if (mainTimeType == Prefs.TIME_CIVIL) R.string.halachic_time_title else R.string.civil_time_title),
-            color = ClockColors.Muted, fontSize = 12.sp
-        )
-        if (subdialEnabled) {
-            Text(stringResource(R.string.secondary_dial_title), color = ClockColors.Ink2)
-            Text(stringResource(R.string.face_style_title), color = ClockColors.Muted, fontSize = 12.sp)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for ((style, label) in listOf(
-                    Prefs.FACE_DIGITAL to R.string.face_digital,
-                    Prefs.FACE_ANALOG to R.string.face_analog
-                )) {
-                    FilterChip(
-                        selected = secondaryFaceStyle == style,
-                        onClick = {
-                            secondaryFaceStyle = style
-                            Prefs.setSecondaryFaceStyle(context, style)
-                            onChange()
-                        },
-                        label = { Text(stringResource(label), fontSize = 13.sp) },
-                        colors = chipColors()
-                    )
-                }
+        if (subdialEnabled) Note(stringResource(
+            if (mainTimeType == Prefs.TIME_CIVIL) R.string.halachic_time_title else R.string.civil_time_title))
+        for ((label, get, set) in listOf<Triple<Int, (android.content.Context) -> Boolean, (android.content.Context, Boolean) -> Unit>>(
+            Triple(R.string.show_date, Prefs::showDate, Prefs::setShowDate),
+            Triple(R.string.show_sun, Prefs::showSun, Prefs::setShowSun),
+            Triple(R.string.show_zmanim, Prefs::showZmanim, Prefs::setShowZmanim)
+        )) {
+            var on by remember { mutableStateOf(get(context)) }
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(label), color = ClockColors.Ink, modifier = Modifier.weight(1f))
+                Switch(
+                    checked = on,
+                    onCheckedChange = { on = it; set(context, it); refresh() },
+                    colors = SwitchDefaults.colors(checkedTrackColor = ClockColors.Gold, checkedThumbColor = ClockColors.SheetBg)
+                )
             }
         }
         HorizontalDivider(color = ClockColors.Line)
@@ -1650,44 +1701,5 @@ private fun SettingsSheet(onChange: () -> Unit) {
             }
         }
         Note(stringResource(R.string.shabbat_quiet_early_note))
-        HorizontalDivider(color = ClockColors.Line)
-
-        // община
-        Text(stringResource(R.string.minhag_t), fontWeight = FontWeight.Bold, color = ClockColors.Ink)
-        var minhag by remember { mutableStateOf(ZmanimEngine.minhag) }
-        for ((m, title, about) in listOf(
-            Triple(Minhag.CHABAD, R.string.minhag_chabad, R.string.minhag_d_chabad),
-            Triple(Minhag.LITVISH, R.string.minhag_litvish, R.string.minhag_d_litvish),
-            Triple(Minhag.SEFARDI, R.string.minhag_sefardi, R.string.minhag_d_sefardi)
-        )) {
-            val on = minhag == m
-            Surface(
-                onClick = {
-                    if (on) return@Surface
-                    minhag = m
-                    ZmanimEngine.minhag = m
-                    Prefs.setMinhag(context, m)
-                    // будильник «до конца Шма», покой в Шабат, напоминание о Кидуш Левана, виджеты — по новой общине
-                    AlarmScheduler.rescheduleAllFromPrefs(context)
-                    app.mychitas.peleshaon.moon.MoonReminder.schedule(context)
-                    app.mychitas.peleshaon.live.Live.updateAsync(context)
-                    onChange()
-                },
-                shape = RoundedCornerShape(12.dp),
-                color = if (on) ClockColors.Gold.copy(alpha = 0.18f) else ClockColors.Surface,
-                border = BorderStroke(if (on) 2.dp else 1.dp, if (on) ClockColors.Gold else ClockColors.Line),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
-                    RadioButton(selected = on, onClick = null, colors = radioColors())
-                    Spacer(Modifier.width(8.dp))
-                    Column {
-                        Text(stringResource(title), fontWeight = FontWeight.Bold, color = ClockColors.Ink)
-                        Text(stringResource(about), color = ClockColors.Ink2, fontSize = 13.sp)
-                    }
-                }
-            }
-        }
-        Note(stringResource(R.string.minhag_note))
     }
 }

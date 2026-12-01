@@ -177,6 +177,17 @@ object Prefs {
         of(context).edit().putString("secondary_face_style", style).apply()
     }
 
+    /** Оформление циферблата (`FaceSkin.key`), владелец, 24.11.2026. */
+    fun faceSkin(context: Context): String = of(context).getString("face_skin", "classic") ?: "classic"
+    fun setFaceSkin(context: Context, key: String) = of(context).edit().putString("face_skin", key).apply()
+    /** На циферблате: дата, восход и закат, основные зманим точками на ободе. */
+    fun showDate(context: Context): Boolean = of(context).getBoolean("face_show_date", true)
+    fun setShowDate(context: Context, on: Boolean) = of(context).edit().putBoolean("face_show_date", on).apply()
+    fun showSun(context: Context): Boolean = of(context).getBoolean("face_show_sun", true)
+    fun setShowSun(context: Context, on: Boolean) = of(context).edit().putBoolean("face_show_sun", on).apply()
+    fun showZmanim(context: Context): Boolean = of(context).getBoolean("face_show_zmanim", true)
+    fun setShowZmanim(context: Context, on: Boolean) = of(context).edit().putBoolean("face_show_zmanim", on).apply()
+
     fun subdialEnabled(context: Context): Boolean =
         of(context).getBoolean("subdial_enabled", true)
 
@@ -263,11 +274,8 @@ object Prefs {
     fun kashrutAt(context: Context): Long = of(context).getLong("kashrut_at", 0L)
     fun setKashrutAt(context: Context, at: Long) = of(context).edit().putLong("kashrut_at", at).apply()
 
-    // ---- община: по ней считаются времена дня, исход Шабата, Кидуш Левана и даты
+    // ---- свечи Шабата
 
-    fun minhag(context: Context): app.mychitas.peleshaon.domain.Minhag =
-        runCatching { app.mychitas.peleshaon.domain.Minhag.valueOf(of(context).getString("minhag", null) ?: "") }
-            .getOrDefault(app.mychitas.peleshaon.domain.Minhag.CHABAD)
 
     /** null = city default (Jerusalem 40m, Haifa 30m, Tel Aviv 22m, others 18m). */
     fun candleOffset(context: Context): Long? =
@@ -278,6 +286,4 @@ object Prefs {
         of(context).edit().putInt("candle_offset", value).apply()
     }
 
-    fun setMinhag(context: Context, m: app.mychitas.peleshaon.domain.Minhag) =
-        of(context).edit().putString("minhag", m.name).apply()
 }

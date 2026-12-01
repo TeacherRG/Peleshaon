@@ -12,7 +12,7 @@
     <application
         android:name=".PeleApp"
         android:localeConfig="@xml/locales_config"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -78,6 +78,11 @@
             android:name=".moon.MoonReminderReceiver"
             android:exported="false" />
 
+        <!-- Напоминания календаря (свои, импортированные из .ics) -->
+        <receiver
+            android:name=".reminder.ReminderReceiver"
+            android:exported="false" />
+
         <!-- Виджеты и уведомление «Ближайшее время». Виджеты — exported: рабочие столы некоторых телефонов
              (ColorOS, MIUI) ищут виджеты сами и пропускают закрытые; APPWIDGET_UPDATE шлёт только система. -->
         <receiver
@@ -98,6 +103,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_face_info" />
+        </receiver>
+
+        <receiver
+            android:name=".live.CardWidget"
+            android:exported="true"
+            android:label="@string/widget_card_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_card_info" />
         </receiver>
 
         <receiver
