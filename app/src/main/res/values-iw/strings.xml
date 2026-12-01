@@ -68,7 +68,7 @@
     <string name="today">היום</string>
     <string name="tomorrow_word">למחר</string>
     <string name="tomorrow">אחרי השקיעה — הזמנים של מחר: %s</string>
-    <string name="evening">אחרי השקיעה — כבר היום הבא</string>
+    <string name="evening">היום העברי מתחיל בשקיעה: בערב התאריך למעלה הוא כבר של היום הבא.</string>
     <string name="off2">כבוי</string>
     <string name="dock_shabbat">שבת</string>
     <string name="dock_alarm">שעון מעורר</string>
@@ -79,7 +79,7 @@
     <string name="tziruf_warning_body">אין להיכנס למקומות שאינם נקיים כשהמסך של פלה שאון דולק, כי השם הקדוש מופיע עליו כעת.</string>
     <string name="tziruf_enable">הפעלה</string>
     <string name="tziruf_cancel">ביטול</string>
-    <string name="tziruf_note">מעל השעה — צירוף אותיות השם של השעה הזמנית הזאת (ראשית חכמה, שער היראה י).</string>
+    <string name="tziruf_note">מתחת לשעה — צירוף אותיות השם של השעה הזמנית הזאת (ראשית חכמה, שער היראה י).</string>
     <string name="tziruf_more">מהו צירוף השם?</string>
     <string name="tziruf_more_body">שם בן ארבע אותיות — הוי״ה (י-ה-ו-ה). אפשר לסדר את אותיותיו בשנים עשר אופנים: יש בו ארבע אותיות, אבל שתיים מהן ה, ולכן יש שנים עשר צירופים ולא עשרים וארבעה.\n\nהמקובלים מלמדים שבכל צירוף מתגלה האור האלוקי באופן אחר, ולכל צירוף זמן משלו. רבי משה קורדובירו כותב ב״פרדס רימונים״ (שער כא, פרק ח) על שנים עשר צירופים לשתים עשרה שעות היום ולשתים עשרה שעות הלילה; ובדברי האריז״ל יש צירוף משלו גם לכל אחד משנים עשר חודשי השנה.\n\nתלמידו רבי אליהו די וידאש כותב ב״ראשית חכמה״ (שער היראה, פרק י) שבכל שעה מאיר צירוף אחד, ולומד מכך יראת שמיים: כל שעה ביום היא מאת השם, ואפשר לזכור זאת כל היום ולא רק בתפילה.\n\nעל השעון הצירוף מתחלף עם השעה הזמנית. הסדר — כמו ב״פרדס רימונים״ (שער יג, פרק ג): שלושה צירופים לכל אות של השם — י, ה, ו, ה; השעה הראשונה של היום והשעה הראשונה של הלילה מתחילות בראשון. איזה צירוף לאיזו שעה — לא נכתב בספרים אלה: את הסדר בחר המיזם, והוא לא נבדק בידי רב.\n\nאת הצירוף אין מבטאים — זה סימן לזיכרון לנגד העיניים, לא תפילה ולא תחליף ללימוד. את השם אין קוראים בקול; את האותיות מזכירים בשמן: ״יו״ד-ה״א-וי״ו-ה״א״. לכיבוי — בתיבת הסימון ״צירוף השם של השעה״.</string>
     <string name="city">עיר</string>
@@ -160,8 +160,8 @@
     <string name="about_t">אודות התוכנה</string>
     <string name="about_version">גרסה %s</string>
     <string name="about_by">פרויקט התורה MyChitas · ה״שעון״ של אתר נפלאות</string>
-    <string name="about_site">אתר נפלאות — niflaot.mychitas.app</string>
-    <string name="about_mail">כתבו לנו — Office@mychitas.app</string>
+    <string name="about_site">אתר נפלאות — niflaot.app</string>
+    <string name="about_mail">כתבו לנו — Office@niflaot.app</string>
     <string name="privacy_t">פרטיות</string>
     <string name="privacy_1">היישום אינו אוסף עליכם שום מידע: אין חשבונות, פרסומות, ניתוח נתונים או מונים.</string>
     <string name="privacy_2">הוא אינו מתחבר לאינטרנט — אין לו אפילו הרשאה לכך. האתר נפתח רק בלחיצה שלכם, בדפדפן.</string>
@@ -269,7 +269,7 @@
     <string name="home_vivo">בטלפונים של vivo: הגדרות היישום ← «הרשאות» ← «קיצורי דרך במסך הבית» ← «לאשר». אחר כך לחצו שוב על הכפתורים למעלה.</string>
     <string name="home_huawei">בטלפונים של Huawei ו־Honor: הגדרות היישום ← «הרשאות» ← «קיצורי דרך במסך הבית» ← «לאשר». אחר כך לחצו שוב על הכפתורים למעלה.</string>
     <string name="home_other">אם חלון ההוספה לא הופיע — פתחו את הגדרות היישום ובדקו הרשאות של מסך הבית («קיצורי דרך»). ווידג׳טים: לחיצה ארוכה על מקום ריק במסך הבית ← «ווידג׳טים» ← «פלא שעון».</string>
-    <string name="home_zero">הטלפון אינו רואה את הווידג׳טים של היישום — הפעילו את הטלפון מחדש פעם אחת. אם עדיין 0 — שלחו צילום של המסך הזה ל־Office@mychitas.app.</string>
+    <string name="home_zero">הטלפון אינו רואה את הווידג׳טים של היישום — הפעילו את הטלפון מחדש פעם אחת. אם עדיין 0 — שלחו צילום של המסך הזה ל־Office@niflaot.app.</string>
     <string name="home_open">פתיחת הגדרות היישום</string>
     <string name="home_status">ווידג׳טים של היישום בטלפון: %1$d מתוך 2 · מסך הבית: %2$s · %3$s, Android %4$s</string>
     <string name="pin_done">בוצע — הסתכלו במסך הבית</string>
@@ -402,4 +402,23 @@
     <string name="rem_import_past">דולגו אירועים שעברו: %d.</string>
     <string name="rem_import_simplified">כללי חזרה פושטו (למשל „יום ג׳ השני”): %d.</string>
     <string name="rem_files_note">יומן Google: במחשב פתחו הגדרות ← ייבוא וייצוא ← ייצוא, ובחרו כאן את קובץ ה־ZIP או ה־‎.ics שהורד. כדי להעביר תזכורות ליומן Google, ייצאו ‎.ics וייבאו אותו באותו תפריט. הקבצים נקראים רק בטלפון הזה.</string>
+    <string name="skin_classic">קלאסי</string>
+    <string name="skin_sunset">שקיעה</string>
+    <string name="skin_minimal">מינימליסטי</string>
+    <string name="skin_traditional">מסורתי</string>
+    <string name="skin_light">בהיר</string>
+    <string name="skin_dark">כהה</string>
+    <string name="design_title">עיצוב השעון</string>
+    <string name="main_clock_title">השעון הראשי</string>
+    <string name="time_type_title">סוג הזמן</string>
+    <string name="extra_clock_title">שעון נוסף (חוגה קטנה)</string>
+    <string name="extra_hide">הסתר</string>
+    <string name="show_date">הצג תאריך</string>
+    <string name="show_sun">זריחה ושקיעה</string>
+    <string name="show_zmanim">זמנים עיקריים על המסגרת</string>
+    <string name="widget_card_name">פלא שעון — שעון מלבני</string>
+    <string name="widget_card_desc">השעה, התאריך והתאריך העברי, זריחה, שקיעה והשעה ההלכתית</string>
+    <string name="skin_adaptive">מתאים (יום / לילה)</string>
+    <string name="skin_jerusalem">ירושלים</string>
+    <string name="skin_nature">טבע</string>
 </resources>

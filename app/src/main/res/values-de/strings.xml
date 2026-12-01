@@ -68,7 +68,7 @@
     <string name="today">Heute</string>
     <string name="tomorrow_word">morgen</string>
     <string name="tomorrow">Nach Sonnenuntergang — die Zeiten für morgen: %s</string>
-    <string name="evening">nach Sonnenuntergang — schon der nächste Tag</string>
+    <string name="evening">Der jüdische Tag beginnt mit Sonnenuntergang: Am Abend zeigt das Datum oben schon den nächsten Tag.</string>
     <string name="off2">aus</string>
     <string name="dock_shabbat">Schabbat</string>
     <string name="dock_alarm">Wecker</string>
@@ -79,7 +79,7 @@
     <string name="tziruf_warning_body">Betritt keine unreinen Orte, solange der Bildschirm von Pele Schaon eingeschaltet ist, denn darauf wird gerade der heilige Name G-ttes angezeigt.</string>
     <string name="tziruf_enable">Einschalten</string>
     <string name="tziruf_cancel">Abbrechen</string>
-    <string name="tziruf_note">Über der Uhrzeit — die Buchstabenfolge des Namens für diese halachische Stunde (Reschit Chochma, Tor der Ehrfurcht 10).</string>
+    <string name="tziruf_note">Unter der Uhrzeit — die Buchstabenfolge des Namens für diese halachische Stunde (Reschit Chochma, Tor der Ehrfurcht 10).</string>
     <string name="tziruf_more">Was ist die Buchstabenfolge des Namens?</string>
     <string name="tziruf_more_body">Der vierbuchstabige Name — Hawaje (י-ה-ו-ה). Seine Buchstaben lassen sich auf zwölf Arten anordnen: Es sind vier Buchstaben, aber zwei davon sind ה, darum gibt es nicht 24, sondern 12 Folgen.\n\nDie Kabbalisten lehren: In jeder Folge zeigt sich das g-ttliche Licht auf eigene Weise, und jede hat ihre Zeit. Rabbi Mosche Cordovero schreibt im Pardes Rimonim (Tor 21, Kap. 8) von zwölf Folgen für die zwölf Stunden des Tages und die zwölf Stunden der Nacht; beim Arisal hat auch jeder der zwölf Monate des Jahres seine eigene Folge.\n\nSein Schüler Rabbi Elijahu de Vidas schreibt in Reschit Chochma (Tor der Ehrfurcht, Kap. 10), dass in jeder Stunde eine Folge leuchtet, und lernt daraus Ehrfurcht: Jede Stunde des Tages kommt vom Ewigen, und daran kann man den ganzen Tag denken, nicht nur beim Gebet.\n\nAuf dem Zifferblatt wechselt die Folge mit der halachischen Stunde. Die Reihenfolge ist wie im Pardes Rimonim (Tor 13, Kap. 3): drei Folgen für jeden Buchstaben des Namens, in der Reihenfolge י-ה-ו-ה; die erste Stunde des Tages und die erste Stunde der Nacht beginnen mit der ersten. Welche Folge zu welcher Stunde gehört, steht nicht in diesen Büchern: Diese Reihenfolge hat das Projekt gewählt, ein Rabbi hat sie nicht geprüft.\n\nDie Folge wird nicht ausgesprochen — sie ist eine Erinnerung vor den Augen, kein Gebet und kein Ersatz für das Lernen. Den Namen liest man nicht laut; die Buchstaben nennt man einzeln: „Jud-Kej-Waw-Kej“. Ausschalten — mit dem Häkchen „Der Name der Stunde“.</string>
     <string name="city">Stadt</string>
@@ -160,8 +160,8 @@
     <string name="about_t">Über die App</string>
     <string name="about_version">Version %s</string>
     <string name="about_by">Tora-Projekt MyChitas · die «Uhr» der Seite Niflaot</string>
-    <string name="about_site">Seite Niflaot — niflaot.mychitas.app</string>
-    <string name="about_mail">Schreib uns — Office@mychitas.app</string>
+    <string name="about_site">Seite Niflaot — niflaot.app</string>
+    <string name="about_mail">Schreib uns — Office@niflaot.app</string>
     <string name="privacy_t">Datenschutz</string>
     <string name="privacy_1">Die App sammelt keine Daten über dich: keine Konten, keine Werbung, keine Analyse, keine Zähler.</string>
     <string name="privacy_2">Sie geht nicht ins Internet — sie hat nicht einmal diese Berechtigung. Die Seite öffnet sich nur auf deinen Knopfdruck, im Browser.</string>
@@ -268,7 +268,7 @@
     <string name="home_vivo">Auf vivo-Handys: App-Einstellungen → «Berechtigungen» → «Verknüpfungen auf dem Startbildschirm» → «Zulassen». Dann noch einmal auf die Knöpfe oben tippen.</string>
     <string name="home_huawei">Auf Huawei- und Honor-Handys: App-Einstellungen → «Berechtigungen» → «Verknüpfungen auf dem Startbildschirm» → «Zulassen». Dann noch einmal auf die Knöpfe oben tippen.</string>
     <string name="home_other">Wenn kein Fenster zum Hinzufügen erschienen ist, öffne die App-Einstellungen und prüfe die Berechtigungen für den Startbildschirm («Verknüpfungen»). Widgets: lange auf eine freie Stelle drücken → «Widgets» → «Pele Schaon».</string>
-    <string name="home_zero">Das Handy sieht die Widgets der App nicht — starte das Handy einmal neu. Steht dann immer noch 0 da, schick ein Bildschirmfoto an Office@mychitas.app.</string>
+    <string name="home_zero">Das Handy sieht die Widgets der App nicht — starte das Handy einmal neu. Steht dann immer noch 0 da, schick ein Bildschirmfoto an Office@niflaot.app.</string>
     <string name="home_open">App-Einstellungen öffnen</string>
     <string name="home_status">Widgets der App auf dem Handy: %1$d von 2 · Startbildschirm: %2$s · %3$s, Android %4$s</string>
     <string name="pin_done">Fertig — schau auf den Startbildschirm</string>
@@ -401,4 +401,23 @@
     <string name="rem_import_past">Vergangene Termine übersprungen: %d.</string>
     <string name="rem_import_simplified">Vereinfachte Wiederholungsregeln (z. B. „2. Dienstag“): %d.</string>
     <string name="rem_files_note">Google Kalender: am Computer Einstellungen → Importieren &amp; Exportieren → Exportieren öffnen und hier die geladene ZIP- oder .ics-Datei wählen. Um Erinnerungen in Google Kalender zu übernehmen, .ics exportieren und im selben Menü importieren. Dateien werden nur auf diesem Telefon gelesen.</string>
+    <string name="skin_classic">Klassisch</string>
+    <string name="skin_sunset">Abendrot</string>
+    <string name="skin_minimal">Minimal</string>
+    <string name="skin_traditional">Traditionell</string>
+    <string name="skin_light">Hell</string>
+    <string name="skin_dark">Dunkel</string>
+    <string name="design_title">Aussehen der Uhr</string>
+    <string name="main_clock_title">Hauptuhr</string>
+    <string name="time_type_title">Art der Zeit</string>
+    <string name="extra_clock_title">Zusatzuhr (kleines Zifferblatt)</string>
+    <string name="extra_hide">Ausblenden</string>
+    <string name="show_date">Datum zeigen</string>
+    <string name="show_sun">Sonnenaufgang und -untergang</string>
+    <string name="show_zmanim">Wichtige Zmanim am Rand</string>
+    <string name="widget_card_name">Pele Shaon — rechteckige Uhr</string>
+    <string name="widget_card_desc">Uhrzeit, Datum und jüdisches Datum, Sonnenaufgang, Sonnenuntergang und halachische Stunde</string>
+    <string name="skin_adaptive">Automatisch (Tag / Nacht)</string>
+    <string name="skin_jerusalem">Jerusalem</string>
+    <string name="skin_nature">Natur</string>
 </resources>

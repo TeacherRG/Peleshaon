@@ -68,7 +68,7 @@
     <string name="today">Today</string>
     <string name="tomorrow_word">tomorrow</string>
     <string name="tomorrow">After sunset — tomorrow\'s times: %s</string>
-    <string name="evening">after sunset — already the next day</string>
+    <string name="evening">The Jewish day begins at sunset: in the evening the date at the top is already the next day.</string>
     <string name="off2">off</string>
     <string name="dock_shabbat">Shabbat</string>
     <string name="dock_alarm">Alarm</string>
@@ -79,7 +79,7 @@
     <string name="tziruf_warning_body">Do not enter unclean places with the Pele Shaon screen on, as the holy Name of G-d is currently displayed on it.</string>
     <string name="tziruf_enable">Enable</string>
     <string name="tziruf_cancel">Cancel</string>
-    <string name="tziruf_note">Above the time — the combination of the letters of the Name for this halachic hour (Reshit Chokhmah, Gate of Fear 10).</string>
+    <string name="tziruf_note">Below the time — the combination of the letters of the Name for this halachic hour (Reshit Chokhmah, Gate of Fear 10).</string>
     <string name="tziruf_more">What is the combination of the Name?</string>
     <string name="tziruf_more_body">The four-letter Name — Havayah (י-ה-ו-ה). Its letters can be arranged in twelve ways: there are four letters, but two of them are ה, so there are 12 combinations, not 24.\n\nThe Kabbalists teach that each combination reveals the G-dly light in its own way and has its own time. Rabbi Moshe Cordovero, in Pardes Rimonim (Gate 21, ch. 8), writes of twelve combinations for the twelve hours of the day and the twelve hours of the night; in the teachings of the Arizal each of the twelve months of the year also has its own combination.\n\nHis student Rabbi Eliyahu de Vidas, in Reshit Chokhmah (Gate of Fear, ch. 10), writes that one combination shines in each hour, and learns awe of Heaven from it: every hour of the day comes from G-d, and one can remember this all day long, not only in prayer.\n\nOn the dial the combination changes with the halachic hour. The order follows Pardes Rimonim (Gate 13, ch. 3): three combinations for each letter of the Name, in the order י-ה-ו-ה; the first hour of the day and the first hour of the night begin with the first one. Which combination belongs to which hour is not spelled out in these books: this order was chosen by the project and has not been checked by a rabbi.\n\nThe combination is not pronounced — it is a reminder before your eyes, not a prayer and not a replacement for learning. The Name is not read aloud; the letters are named one by one: “Yud-Kei-Vav-Kei”. To turn it off, untick “The Name of the hour”.</string>
     <string name="city">City</string>
@@ -160,8 +160,8 @@
     <string name="about_t">About</string>
     <string name="about_version">Version %s</string>
     <string name="about_by">MyChitas Torah project · the «Clock» of the Niflaot site</string>
-    <string name="about_site">Niflaot site — niflaot.mychitas.app</string>
-    <string name="about_mail">Write to us — Office@mychitas.app</string>
+    <string name="about_site">Niflaot site — niflaot.app</string>
+    <string name="about_mail">Write to us — Office@niflaot.app</string>
     <string name="privacy_t">Privacy</string>
     <string name="privacy_1">The app collects no data about you: no accounts, no ads, no analytics, no trackers.</string>
     <string name="privacy_2">It does not go online — it does not even have the internet permission. The site opens only when you tap a button, in your browser.</string>
@@ -268,7 +268,7 @@
     <string name="home_vivo">On vivo phones: app settings → «Permissions» → «Home screen shortcuts» → «Allow». Then tap the buttons above again.</string>
     <string name="home_huawei">On Huawei and Honor phones: app settings → «Permissions» → «Home screen shortcuts» → «Allow». Then tap the buttons above again.</string>
     <string name="home_other">If no «add» window appeared, open the app settings and check the permissions related to the home screen («Shortcuts»). Widgets: long-press an empty spot on the home screen → «Widgets» → «Pele Shaon».</string>
-    <string name="home_zero">The phone does not see the app\'s widgets — restart the phone once. If it is still 0, send a screenshot of this screen to Office@mychitas.app.</string>
+    <string name="home_zero">The phone does not see the app\'s widgets — restart the phone once. If it is still 0, send a screenshot of this screen to Office@niflaot.app.</string>
     <string name="home_open">Open the app settings</string>
     <string name="home_status">App widgets on the phone: %1$d of 2 · home screen: %2$s · %3$s, Android %4$s</string>
     <string name="pin_done">Done — look at the home screen</string>
@@ -401,4 +401,23 @@
     <string name="rem_import_past">Past events skipped: %d.</string>
     <string name="rem_import_simplified">Repeat rules simplified (e.g. “2nd Tuesday”): %d.</string>
     <string name="rem_files_note">Google Calendar: on a computer open Settings → Import &amp; export → Export, and pick the downloaded ZIP or .ics here. To move reminders into Google Calendar, export .ics and import it in the same menu. Files are read only on this phone.</string>
+    <string name="skin_classic">Classic</string>
+    <string name="skin_sunset">Sunset</string>
+    <string name="skin_minimal">Minimal</string>
+    <string name="skin_traditional">Traditional</string>
+    <string name="skin_light">Light</string>
+    <string name="skin_dark">Dark</string>
+    <string name="design_title">Clock design</string>
+    <string name="main_clock_title">Main clock</string>
+    <string name="time_type_title">Type of time</string>
+    <string name="extra_clock_title">Extra clock (small dial)</string>
+    <string name="extra_hide">Hide</string>
+    <string name="show_date">Show the date</string>
+    <string name="show_sun">Sunrise and sunset</string>
+    <string name="show_zmanim">Main zmanim on the rim</string>
+    <string name="widget_card_name">Pele Shaon — rectangular clock</string>
+    <string name="widget_card_desc">Time, the date and the Jewish date, sunrise, sunset and the halachic hour</string>
+    <string name="skin_adaptive">Adaptive (day / night)</string>
+    <string name="skin_jerusalem">Jerusalem</string>
+    <string name="skin_nature">Nature</string>
 </resources>

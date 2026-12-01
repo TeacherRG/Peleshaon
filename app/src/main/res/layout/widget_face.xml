@@ -29,6 +29,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
+                android:layout_marginBottom="14dp"
                 android:format12Hour="HH:mm"
                 android:format24Hour="HH:mm"
                 android:fontFeatureSettings="tnum"
@@ -38,7 +39,11 @@
                 android:maxLines="1"
                 android:textFontWeight="600"
                 android:textColor="#F8FAFC"
-                android:textSize="28sp"
+                android:textSize="26sp"
+                android:shadowColor="#CC000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="6"
                 android:textStyle="normal" />
 
             <!-- цируф висит под временем, не сдвигая его с центра циферблата -->
@@ -47,7 +52,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="6dp"
                 android:fontFamily="sans-serif"
                 android:includeFontPadding="false"
                 android:maxLines="1"
