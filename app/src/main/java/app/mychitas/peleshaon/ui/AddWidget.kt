@@ -20,7 +20,7 @@ import app.mychitas.peleshaon.R
 import app.mychitas.peleshaon.live.PinIcon
 import app.mychitas.peleshaon.live.PinWidget
 
-/** Кнопки «Поставить на главный экран»: циферблат и строка. Рабочий стол не умеет — подсказка, как вручную. */
+/** Кнопки «Поставить на главный экран»: циферблат, дата и глава недели. Рабочий стол не умеет — подсказка, как вручную. */
 @Composable
 fun AddWidgetButtons() {
     val context = LocalContext.current
@@ -37,6 +37,11 @@ fun AddWidgetButtons() {
                 border = BorderStroke(1.dp, ClockColors.Line),
                 modifier = Modifier.fillMaxWidth()
             ) { Text("📅  " + stringResource(R.string.widget_add_date), color = ClockColors.Ink) }
+            OutlinedButton(
+                onClick = { PinWidget.request(context, parsha = true) },
+                border = BorderStroke(1.dp, ClockColors.Line),
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("📖  " + stringResource(R.string.widget_add_parsha), color = ClockColors.Ink) }
         } else {
             Text(stringResource(R.string.widget_add_manual), color = ClockColors.Muted, fontSize = 14.sp)
         }

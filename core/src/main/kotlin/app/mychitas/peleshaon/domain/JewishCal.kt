@@ -40,6 +40,15 @@ data class Mevarchim(
     val roshChodesh: List<LocalDate>
 )
 
+/** Глава недели: её Шабат, имя главы (`JewishCalendar.Parshah`), особый Шабат, мевархим и еврейская дата Шабата. */
+data class WeekParsha(
+    val shabbat: LocalDate,
+    val key: String,
+    val special: String?,
+    val mevarchim: Mevarchim?,
+    val jd: JewishDay
+)
+
 data class CalDay(
     val date: LocalDate,
     val jd: JewishDay,
@@ -162,6 +171,26 @@ object JewishCal {
         val m = next.molad
         return Mevarchim(sat, next.jewishMonth, next.isJewishLeapYear, next.jewishYear,
             m.localDate, m.moladHours, m.moladMinutes, m.moladChalakim, rc)
+    }
+
+    /**
+     * Глава недели — та, что читают в ближайший Шабат (в субботу — сегодняшний). Шабат — праздник или Хол ґа-моэд
+     * (главы нет) — следующий Шабат с главой. Как «Глава недели» на сайте niflaot.app (владелец, 16.12.2026: виджет).
+     * `key` — имя `JewishCalendar.Parshah` (`VAYECHI`, сдвоенные — `VAYAKHEL_PEKUDEI`); `special` — особый Шабат.
+     */
+    fun weekParsha(date: LocalDate, isIsrael: Boolean): WeekParsha {
+        var sat = date.plusDays(((java.time.DayOfWeek.SATURDAY.value - date.dayOfWeek.value + 7) % 7).toLong())
+        repeat(8) {
+            val jc = jcOf(sat, isIsrael)
+            val p = jc.parshah
+            if (p != JewishCalendar.Parshah.NONE) {
+                val sp = jc.specialShabbos
+                return WeekParsha(sat, p.name, if (sp != JewishCalendar.Parshah.NONE) sp.name else null,
+                    mevarchim(sat, isIsrael), JewishDay(jc.jewishDayOfMonth, jc.jewishMonth, jc.isJewishLeapYear, jc.jewishYear))
+            }
+            sat = sat.plusDays(7)
+        }
+        error("No parsha within 8 weeks of $date")
     }
 
     /** Все дни еврейского месяца, в котором стоит `date`. */
