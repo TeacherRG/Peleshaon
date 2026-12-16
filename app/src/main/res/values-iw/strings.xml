@@ -125,6 +125,11 @@
     <string name="widget_date_name">פלא שעון — תאריך עברי</string>
     <string name="widget_face_desc">טבעת היום עם כל הזמנים, השעה והתאריך העברי</string>
     <string name="widget_date_desc">התאריך העברי: היום במספר, החודש ויום השבוע; אחרי השקיעה — כבר היום הבא</string>
+    <string name="widget_parsha_name">פלא שעון — פרשת השבוע</string>
+    <string name="widget_parsha_desc">הפרשה שקוראים בשבת הקרובה ותאריך השבת</string>
+    <string name="widget_parsha_label">פרשת השבוע</string>
+    <string name="widget_parsha_sample">בראשית</string>
+    <string name="widget_parsha_shabbat">שבת %1$s · %2$s</string>
     <string name="live_notif">הזמן הקרוב בהתראה</string>
     <string name="live_notif_note">התראה שקטה עם ספירה לאחור לזמן הקרוב של היום. היא מוצגת במסך הנעילה, ובטלפונים רבים — גם כסמל במסך הכבוי (תמיד מופעל).</string>
     <string name="ob_skip">דלג</string>
@@ -183,6 +188,7 @@
     <string name="cal_hint">הקישו על התאריך העברי למעלה — ייפתח הלוח: החודש, החגים, פרשת השבוע וזמני כל יום.</string>
     <string name="widget_add_face">הוספת השעון למסך הבית (גדול)</string>
     <string name="widget_add_date">הוספת התאריך העברי (קטן)</string>
+    <string name="widget_add_parsha">הוספת פרשת השבוע (בינוני)</string>
     <string name="widget_add_manual">מסך הבית שלך לא מאפשר להוסיף ווידג׳טים מתוך היישום. לחיצה ארוכה על מקום ריק במסך הבית ← «ווידג׳טים» ← «פלא שעון» (אם הוא לא מופיע — הפעילו מחדש את הטלפון פעם אחת אחרי ההתקנה).</string>
     <string name="icon_add">הוספת סמל היישום למסך הבית</string>
     <string name="icon_add_manual">מסך הבית שלך לא מאפשר להוסיף את הסמל מתוך היישום. פתחו את רשימת כל היישומים, לחצו לחיצה ארוכה על «פלא שעון» וגררו אותו למסך הבית.</string>

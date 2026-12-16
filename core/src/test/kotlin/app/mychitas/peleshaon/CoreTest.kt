@@ -205,6 +205,30 @@ class CoreTest {
     }
 
     @Test
+    fun weekParshaForTheWidget() {
+        // вторник 17.11.2026 и сама суббота 21.11 — Ваеце; воскресенье 22.11 — уже Шабат 28.11
+        val tue = JewishCal.weekParsha(LocalDate.of(2026, 11, 17), false)
+        assertEquals(LocalDate.of(2026, 11, 21), tue.shabbat)
+        assertEquals("VAYETZEI", tue.key)
+        assertEquals(tue, JewishCal.weekParsha(LocalDate.of(2026, 11, 21), false))
+        assertEquals(LocalDate.of(2026, 11, 28), JewishCal.weekParsha(LocalDate.of(2026, 11, 22), false).shabbat)
+        // Шабат Хол ґа-моэд Песаха (24.04.2027) — без главы: виджет показывает следующий Шабат с главой
+        val pesach = JewishCal.weekParsha(LocalDate.of(2027, 4, 20), false)
+        assertTrue(pesach.shabbat.isAfter(LocalDate.of(2027, 4, 24)))
+        assertTrue(pesach.key != "NONE")
+        // каждый день трёх лет — глава есть, Шабат — суббота и не раньше дня
+        var d = LocalDate.of(2026, 9, 1)
+        while (d.isBefore(LocalDate.of(2029, 9, 1))) {
+            for (il in listOf(false, true)) {
+                val w = JewishCal.weekParsha(d, il)
+                assertEquals(java.time.DayOfWeek.SATURDAY, w.shabbat.dayOfWeek)
+                assertTrue(!w.shabbat.isBefore(d) && w.shabbat.isBefore(d.plusDays(29)))
+            }
+            d = d.plusDays(1)
+        }
+    }
+
+    @Test
     fun jewishCalendarOf5787() {
         val il = false
         // 10 кислева — пятница 20.11.2026, Шабат 21.11 — глава Ваеце

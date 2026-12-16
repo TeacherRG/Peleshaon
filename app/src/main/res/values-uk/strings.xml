@@ -125,6 +125,11 @@
     <string name="widget_date_name">Пеле Шаон — єврейська дата</string>
     <string name="widget_face_desc">Коло дня з усіма часами, час і єврейська дата</string>
     <string name="widget_date_desc">Єврейська дата: день числом, місяць і день тижня; після заходу сонця — вже наступний день</string>
+    <string name="widget_parsha_name">Пеле Шаон — глава тижня</string>
+    <string name="widget_parsha_desc">Глава Тори, яку читають у цей Шабат, вашою мовою та івритом, і дата Шабату</string>
+    <string name="widget_parsha_label">Глава тижня</string>
+    <string name="widget_parsha_sample">Берешит</string>
+    <string name="widget_parsha_shabbat">Шабат %1$s · %2$s</string>
     <string name="live_notif">Найближчий час у сповіщенні</string>
     <string name="live_notif_note">Тихе сповіщення з відліком до найближчого часу дня. Видно на екрані блокування, а на багатьох телефонах — значком на вимкненому екрані («Завжди на екрані»).</string>
     <string name="ob_skip">Пропустити</string>
@@ -183,6 +188,7 @@
     <string name="cal_hint">Натисніть на єврейську дату вгорі — відкриється календар: місяць, свята, глава тижня, час будь-якого дня.</string>
     <string name="widget_add_face">Поставити годинник на головний екран (великий)</string>
     <string name="widget_add_date">Поставити єврейську дату (маленький)</string>
+    <string name="widget_add_parsha">Поставити главу тижня (середній)</string>
     <string name="widget_add_manual">Ваш робочий стіл не вміє додавати віджети із застосунку. Довге натискання на порожньому місці робочого столу → «Віджети» → «Пеле Шаон» (якщо його немає — один раз перезавантажте телефон після встановлення).</string>
     <string name="icon_add">Поставити значок застосунку на головний екран</string>
     <string name="icon_add_manual">Ваш робочий стіл не вміє ставити значок із застосунку. Відкрийте список усіх застосунків, натисніть і втримуйте «Пеле Шаон» і перетягніть на головний екран.</string>

@@ -17,3 +17,10 @@ class DateWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = Live.updateAsync(context, goAsync())
     override fun onDisabled(context: Context) = Live.updateAsync(context, goAsync())
 }
+
+/** Виджет «Глава недели»: глава ближайшего Шабата на языке приложения и на иврите, дата Шабата. */
+class ParshaWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = Live.updateAsync(context, goAsync())
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = Live.updateAsync(context, goAsync())
+    override fun onDisabled(context: Context) = Live.updateAsync(context, goAsync())
+}

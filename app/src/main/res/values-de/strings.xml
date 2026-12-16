@@ -125,6 +125,11 @@
     <string name="widget_date_name">Pele Schaon — jüdisches Datum</string>
     <string name="widget_face_desc">Der Ring des Tages mit allen Zeiten, die Uhrzeit und das jüdische Datum</string>
     <string name="widget_date_desc">Das jüdische Datum: Tag als Zahl, Monat und Wochentag; nach Sonnenuntergang schon der nächste Tag</string>
+    <string name="widget_parsha_name">Pele Schaon — Wochenabschnitt</string>
+    <string name="widget_parsha_desc">Der Toraabschnitt, der an diesem Schabbat gelesen wird, in deiner Sprache und auf Hebräisch, mit dem Datum des Schabbat</string>
+    <string name="widget_parsha_label">Wochenabschnitt</string>
+    <string name="widget_parsha_sample">Bereschit</string>
+    <string name="widget_parsha_shabbat">Schabbat %1$s · %2$s</string>
     <string name="live_notif">Nächste Zeit in der Benachrichtigung</string>
     <string name="live_notif_note">Eine stille Benachrichtigung mit Countdown zur nächsten Zeit des Tages. Sie ist auf dem Sperrbildschirm zu sehen, auf vielen Handys auch als Symbol auf dem Always-on-Display.</string>
     <string name="ob_skip">Überspringen</string>
@@ -183,6 +188,7 @@
     <string name="cal_hint">Tippe oben auf das jüdische Datum — es öffnet sich der Kalender: Monat, Feiertage, Wochenabschnitt und die Zeiten jedes Tages.</string>
     <string name="widget_add_face">Uhr auf den Startbildschirm (groß)</string>
     <string name="widget_add_date">Jüdisches Datum hinzufügen (klein)</string>
+    <string name="widget_add_parsha">Wochenabschnitt hinzufügen (mittel)</string>
     <string name="widget_add_manual">Dein Startbildschirm kann keine Widgets aus der App hinzufügen. Lange auf eine freie Stelle drücken → «Widgets» → «Pele Schaon» (fehlt es, das Telefon nach der Installation einmal neu starten).</string>
     <string name="icon_add">App-Symbol auf den Startbildschirm</string>
     <string name="icon_add_manual">Dein Startbildschirm kann das Symbol nicht aus der App hinzufügen. Öffne die Liste aller Apps, halte «Pele Schaon» gedrückt und ziehe es auf den Startbildschirm.</string>

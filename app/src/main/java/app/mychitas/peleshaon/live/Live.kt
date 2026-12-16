@@ -95,7 +95,8 @@ object Live {
     fun widgetIds(context: Context): IntArray {
         val m = AppWidgetManager.getInstance(context)
         return m.getAppWidgetIds(ComponentName(context, FaceWidget::class.java)) +
-            m.getAppWidgetIds(ComponentName(context, DateWidget::class.java))
+            m.getAppWidgetIds(ComponentName(context, DateWidget::class.java)) +
+            m.getAppWidgetIds(ComponentName(context, ParshaWidget::class.java))
     }
 
     fun notificationOn(context: Context): Boolean = Prefs.of(context).getBoolean("live_notification", false)
@@ -146,6 +147,9 @@ object Live {
             cancelTick(context)
             return
         }
+        // «Глава недели» не зависит от времени суток: город нужен только чтобы знать, Израиль или диаспора
+        val pm = AppWidgetManager.getInstance(context)
+        for (id in pm.getAppWidgetIds(ComponentName(context, ParshaWidget::class.java))) pm.updateAppWidget(id, parshaViews(context, id))
         if (Prefs.chosenCity(context) == null) {
             NotificationManagerCompat.from(context).cancel(NOTIF_ID)
             val manager = AppWidgetManager.getInstance(context)
@@ -329,6 +333,51 @@ object Live {
         fitDate(context, v, widgetId)
         v.setOnClickPendingIntent(R.id.w_root, openApp(context, openCalendar = true))
         return v
+    }
+
+    /**
+     * «Глава недели»: подпись, название главы на языке приложения, на иврите (у ивритского приложения — не повторяется),
+     * «Шабат 19 декабря · 29 кислева» и особый Шабат / Шабат мевархим. Нажатие — календарь приложения.
+     */
+    private fun parshaViews(context: Context, widgetId: Int): RemoteViews {
+        val v = RemoteViews(context.packageName, R.layout.widget_parsha)
+        val locale = context.resources.configuration.locales[0] ?: Locale.getDefault()
+        val city = Prefs.chosenCity(context)
+        val zone = city?.zone() ?: java.time.ZoneId.systemDefault()
+        val israel = city?.isIsrael ?: (zone.id in setOf("Asia/Jerusalem", "Asia/Tel_Aviv"))
+        val w = app.mychitas.peleshaon.domain.JewishCal.weekParsha(java.time.LocalDate.now(zone), israel)
+        val hebrew = locale.language in setOf("iw", "he")
+        v.setTextViewText(R.id.p_name, app.mychitas.peleshaon.ui.parshaName(w.key, locale))
+        v.setTextViewText(R.id.p_he, app.mychitas.peleshaon.ui.parshaName(w.key, Locale("iw")))
+        v.setViewVisibility(R.id.p_he, if (hebrew) View.GONE else View.VISIBLE)
+        val civil = w.shabbat.format(DateTimeFormatter.ofPattern(if (locale.language == "de") "d. MMMM" else "d MMMM", locale))
+        v.setTextViewText(R.id.p_date, context.getString(R.string.widget_parsha_shabbat, civil, jewishDayMonth(w.jd, locale)))
+        val special = listOfNotNull(
+            w.special?.let { app.mychitas.peleshaon.ui.eventName(app.mychitas.peleshaon.domain.CalEvent(app.mychitas.peleshaon.domain.CalKind.SPECIAL_SHABBAT, "special_$it"), locale) },
+            w.mevarchim?.let { app.mychitas.peleshaon.ui.eventName(app.mychitas.peleshaon.domain.CalEvent(app.mychitas.peleshaon.domain.CalKind.SPECIAL_SHABBAT, "mevarchim", it.month, it.leap), locale) }
+        ).joinToString(" · ")
+        v.setTextViewText(R.id.p_special, special)
+        v.setViewVisibility(R.id.p_special, if (special.isEmpty()) View.GONE else View.VISIBLE)
+        fitParsha(context, v, widgetId, hebrew)
+        v.setOnClickPendingIntent(R.id.p_root, openApp(context, openCalendar = true))
+        return v
+    }
+
+    /** Под размер виджета: в низком — без подписи и особого Шабата; шрифт растёт с размером. */
+    private fun fitParsha(context: Context, v: RemoteViews, widgetId: Int, hebrew: Boolean) {
+        val opts = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId)
+        val width = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 140).coerceAtLeast(100)
+        val height = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 120).coerceAtLeast(80)
+        val scale = minOf(width / 150f, height / 130f).coerceIn(0.8f, 1.5f)
+        v.setTextViewTextSize(R.id.p_label, TypedValue.COMPLEX_UNIT_SP, 13f * scale.coerceAtMost(1.2f))
+        v.setTextViewTextSize(R.id.p_name, TypedValue.COMPLEX_UNIT_SP, 26f * scale)
+        v.setTextViewTextSize(R.id.p_he, TypedValue.COMPLEX_UNIT_SP, 22f * scale)
+        v.setTextViewTextSize(R.id.p_date, TypedValue.COMPLEX_UNIT_SP, 13f * scale.coerceAtMost(1.2f))
+        if (height < 110) {
+            v.setViewVisibility(R.id.p_label, View.GONE)
+            v.setViewVisibility(R.id.p_special, View.GONE)
+        } else v.setViewVisibility(R.id.p_label, View.VISIBLE)
+        if (height < 95 && !hebrew) v.setViewVisibility(R.id.p_date, View.GONE) else v.setViewVisibility(R.id.p_date, View.VISIBLE)
     }
 
     /** Hebrew numerals with standard geresh/gershayim punctuation (e.g. ג׳, ט״ו, תשפ״ז). */
