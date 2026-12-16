@@ -65,7 +65,7 @@ def main() -> None:
         gradle = read(f"{module}/build.gradle.kts")
         check('applicationId = "app.niflaot.peleshaon"' in gradle,
               f"{module}: wrong applicationId (must match Niflaot phone/watch ID)")
-        check("versionCode = 6" in gradle, f"{module}: unexpected version")
+        check("versionCode = 7" in gradle, f"{module}: unexpected version")
         manifest = ET.parse(ROOT / module / "src" / "main" / "AndroidManifest.xml")
         namespace = "{http://schemas.android.com/apk/res/android}"
         app = manifest.getroot().find("application")

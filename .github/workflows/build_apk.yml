@@ -49,9 +49,9 @@ jobs:
           echo "== Phone" && head -6 /tmp/phone-package.txt
           echo "== QA parallel" && head -6 /tmp/parallel-package.txt
           echo "== Wear" && head -6 /tmp/wear-package.txt
-          grep -q "name='app.niflaot.peleshaon' versionCode='6'" /tmp/phone-package.txt
-          grep -q "name='app.niflaot.peleshaon.qa' versionCode='6'" /tmp/parallel-package.txt
-          grep -q "name='app.niflaot.peleshaon' versionCode='6'" /tmp/wear-package.txt
+          grep -q "name='app.niflaot.peleshaon' versionCode='7'" /tmp/phone-package.txt
+          grep -q "name='app.niflaot.peleshaon.qa' versionCode='7'" /tmp/parallel-package.txt
+          grep -q "name='app.niflaot.peleshaon' versionCode='7'" /tmp/wear-package.txt
           grep -q "minSdkVersion:'26'" /tmp/phone-package.txt
           grep -q "minSdkVersion:'26'" /tmp/parallel-package.txt
           echo "Verified: normal update + separate QA install with independent package ID"
@@ -103,6 +103,37 @@ jobs:
         with:
           name: Niflaot-phone-release-unsigned-aab
           path: app/build/outputs/bundle/release/app-release.aab
+
+      # Для Google Play: подписать .aab ключом загрузки, если он есть в secrets репозитория
+      # (PLAY_UPLOAD_KEYSTORE_BASE64 — файл ключа в base64, PLAY_UPLOAD_KEYSTORE_PASSWORD, PLAY_UPLOAD_KEY_ALIAS,
+      # PLAY_UPLOAD_KEY_PASSWORD — если пусто, тот же пароль). Нет ключа — шаг пропускается, остаётся неподписанный.
+      - name: Sign Play App Bundle with the upload key
+        id: sign
+        env:
+          KEYSTORE_B64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASS" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "::notice::No Play upload key in secrets — the .aab stays unsigned"
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/PeleShaon-play.aab"
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/upload.jks" \
+            -storepass "$STORE_PASS" -keypass "${KEY_PASS:-$STORE_PASS}" "$RUNNER_TEMP/PeleShaon-play.aab" "$KEY_ALIAS"
+          jarsigner -verify "$RUNNER_TEMP/PeleShaon-play.aab" | tail -1
+          keytool -printcert -jarfile "$RUNNER_TEMP/PeleShaon-play.aab" | grep -m1 SHA256 >> "$GITHUB_STEP_SUMMARY"
+          rm -f "$RUNNER_TEMP/upload.jks"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload signed Play App Bundle (phone)
+        if: steps.sign.outputs.signed == 'true'
+        uses: actions/upload-artifact@v5
+        with:
+          name: PeleShaon-play-signed-aab
+          path: ${{ runner.temp }}/PeleShaon-play.aab
 
       - name: Upload phone APK
         uses: actions/upload-artifact@v5

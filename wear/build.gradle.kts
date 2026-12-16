@@ -13,8 +13,8 @@ android {
         applicationId = "app.niflaot.peleshaon"
         minSdk = 30
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.0.0-beta3-wear"
+        versionCode = 7
+        versionName = "1.0.0-beta4-wear"
     }
 
     // Один ключ для всех тестовых сборок: иначе каждая сборка на GitHub подписана новым ключом,
