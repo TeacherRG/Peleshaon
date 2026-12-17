@@ -6,15 +6,15 @@ plugins {
 
 android {
     namespace = "app.mychitas.peleshaon.wear"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         // Тот же id, что у телефона: Google Play связывает приложение на телефоне и на часах
         applicationId = "app.niflaot.peleshaon"
         minSdk = 30
-        targetSdk = 35
-        versionCode = 7
-        versionName = "1.0.0-beta4-wear"
+        targetSdk = 36
+        versionCode = 8
+        versionName = "1.0.0-beta5-wear"
     }
 
     // Один ключ для всех тестовых сборок: иначе каждая сборка на GitHub подписана новым ключом,

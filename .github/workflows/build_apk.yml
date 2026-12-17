@@ -30,7 +30,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.11.1'
 
       - name: Check source and translation integrity
         run: python3 scripts/check_integrity.py
@@ -38,7 +38,7 @@ jobs:
       # One Gradle invocation shares dependency resolution and configuration
       # across tests and both APKs, avoiding duplicate runner time.
       - name: Test core and build both Beta APKs
-        run: gradle --no-daemon :core:test :app:assembleDebug :app:assembleQa :wear:assembleDebug :app:bundleRelease :wear:assembleRelease
+        run: gradle --no-daemon :core:test :app:assembleDebug :app:assembleQa :wear:assembleDebug :app:bundleRelease :wear:assembleRelease :wear:bundleRelease
 
       - name: Validate both phone packages and upgrade version code
         run: |
@@ -49,9 +49,9 @@ jobs:
           echo "== Phone" && head -6 /tmp/phone-package.txt
           echo "== QA parallel" && head -6 /tmp/parallel-package.txt
           echo "== Wear" && head -6 /tmp/wear-package.txt
-          grep -q "name='app.niflaot.peleshaon' versionCode='7'" /tmp/phone-package.txt
-          grep -q "name='app.niflaot.peleshaon.qa' versionCode='7'" /tmp/parallel-package.txt
-          grep -q "name='app.niflaot.peleshaon' versionCode='7'" /tmp/wear-package.txt
+          grep -q "name='app.niflaot.peleshaon' versionCode='8'" /tmp/phone-package.txt
+          grep -q "name='app.niflaot.peleshaon.qa' versionCode='8'" /tmp/parallel-package.txt
+          grep -q "name='app.niflaot.peleshaon' versionCode='8'" /tmp/wear-package.txt
           grep -q "minSdkVersion:'26'" /tmp/phone-package.txt
           grep -q "minSdkVersion:'26'" /tmp/parallel-package.txt
           echo "Verified: normal update + separate QA install with independent package ID"
@@ -120,20 +120,24 @@ jobs:
             exit 0
           fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
-          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/PeleShaon-play.aab"
-          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/upload.jks" \
-            -storepass "$STORE_PASS" -keypass "${KEY_PASS:-$STORE_PASS}" "$RUNNER_TEMP/PeleShaon-play.aab" "$KEY_ALIAS"
-          jarsigner -verify "$RUNNER_TEMP/PeleShaon-play.aab" | tail -1
-          keytool -printcert -jarfile "$RUNNER_TEMP/PeleShaon-play.aab" | grep -m1 SHA256 >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/play"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/play/PeleShaon-phone-play.aab"
+          cp wear/build/outputs/bundle/release/wear-release.aab "$RUNNER_TEMP/play/PeleShaon-wear-play.aab"
+          for aab in "$RUNNER_TEMP"/play/*.aab; do
+            jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/upload.jks" \
+              -storepass "$STORE_PASS" -keypass "${KEY_PASS:-$STORE_PASS}" "$aab" "$KEY_ALIAS"
+            jarsigner -verify "$aab" | tail -1
+          done
+          keytool -printcert -jarfile "$RUNNER_TEMP/play/PeleShaon-phone-play.aab" | grep -m1 SHA256 >> "$GITHUB_STEP_SUMMARY"
           rm -f "$RUNNER_TEMP/upload.jks"
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Upload signed Play App Bundle (phone)
+      - name: Upload signed Play App Bundles (phone + Wear OS)
         if: steps.sign.outputs.signed == 'true'
         uses: actions/upload-artifact@v5
         with:
           name: PeleShaon-play-signed-aab
-          path: ${{ runner.temp }}/PeleShaon-play.aab
+          path: ${{ runner.temp }}/play/*.aab
 
       - name: Upload phone APK
         uses: actions/upload-artifact@v5
