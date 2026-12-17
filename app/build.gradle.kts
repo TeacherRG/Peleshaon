@@ -6,14 +6,14 @@ plugins {
 
 android {
     namespace = "app.mychitas.peleshaon"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.niflaot.peleshaon"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 7
-        versionName = "1.0.0-beta4"
+        targetSdk = 36
+        versionCode = 8
+        versionName = "1.0.0-beta5"
     }
 
     // Один ключ для всех тестовых сборок: иначе каждая сборка на GitHub подписана новым ключом,
